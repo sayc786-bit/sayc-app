@@ -1,5 +1,5 @@
-/* SAYC offline cache v2 */
-const CACHE = 'sayc-v2';
+/* SAYC offline cache v3 */
+const CACHE = 'sayc-v7';
 const ASSETS = ['index.html', 'manifest.webmanifest',
   'icons/logo.jpg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.png'];
 
@@ -12,7 +12,18 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  if (new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('index.html'))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       const copy = res.clone();
