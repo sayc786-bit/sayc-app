@@ -723,6 +723,15 @@ const I18N = {
     quickEnrollById: 'Quick Enroll by Member ID / QR',
     autoEnrolledDone: 'Member automatically enrolled into program!',
     backupLastSaved: 'Last Full Backup',
+    programAccessType: 'Program Registration Type',
+    publicProgramOption: 'Public Program (No Club Membership Required)',
+    memberProgramOption: 'Club Member Program (Includes 1-Year Membership Option)',
+    publicNoMembershipBadge: 'Open to Public · No Membership Needed',
+    wantClubMembershipToo: 'Also apply for 1-Year Club Membership (if not yet a member)',
+    separateRentalFiles: 'Separate Files per Rental Facility',
+    separateRentalFilesDesc: 'Download a dedicated Excel (.csv) and documentation file for each facility (Football Pitch, Indoor Hall, Gym, Swimming Pool) separately from Club Membership.',
+    downloadAllSeparateRentals: 'Download All Separate Rental Files',
+    exportFacilityFile: 'Export Facility File',
   },
   ar: {
     home: 'الرئيسية', programs: 'البرامج', schedule: 'الجدول', about: 'عن المركز',
@@ -944,6 +953,15 @@ const I18N = {
     quickEnrollById: 'تسجيل سريع برقم العضوية / QR',
     autoEnrolledDone: 'تم تسجيل العضو في البرنامج تلقائياً!',
     backupLastSaved: 'آخر نسخة احتياطية شاملة',
+    programAccessType: 'نوع التسجيل في البرنامج',
+    publicProgramOption: 'برنامج عام (متاح للجمهور بدون عضوية النادي)',
+    memberProgramOption: 'برنامج لأعضاء النادي (مع خيار الحصول على عضوية سنة)',
+    publicNoMembershipBadge: 'متاح للجمهور · لا يتطلب عضوية',
+    wantClubMembershipToo: 'أرغب أيضاً في الحصول على عضوية النادي السنوية (إذا لم أكن عضواً)',
+    separateRentalFiles: 'ملفات منفصلة لكل مرفق تأجير (مستقلة عن عضوية النادي)',
+    separateRentalFilesDesc: 'تحميل ملف إكسل (.csv) وتوثيق مستقل لكل مرفق (ملعب العشب، الصالة الداخلية، الجيم، المسبح) بشكل منفصل عن عضوية النادي.',
+    downloadAllSeparateRentals: 'تحميل جميع ملفات المرافق المنفصلة',
+    exportFacilityFile: 'تصدير ملف المرفق',
   }
 };
 const t = k => (I18N[S.settings.lang] && I18N[S.settings.lang][k]) || I18N.en[k] || k;
@@ -1094,7 +1112,7 @@ const OLD_KEYS = ['sayc.data.v2'];
 const DEFAULTS = () => ({
   v: 3,
   settings: {
-    lang: 'en', theme: 'light', pin: '1234',
+    lang: 'ar', theme: 'light', pin: '1234',
     centerName: 'Saumaisma & Al-Daayen Youth Center',
     centerNameAr: 'مركز شباب سميسمة والظعاين',
     phone: '', email: '', address: 'Al Daayen, Qatar',
@@ -1521,13 +1539,118 @@ function parseProgramPosterText(rawText) {
   return { name, venue, ageGroup, capacity, coach, cat, desc };
 }
 
+function parseArabicDigits(str) {
+  return String(str || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function parseProgramPosterText(rawText) {
+  const raw = String(rawText || '');
+  const text = parseArabicDigits(raw);
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
+  let name = '';
+  let nameAr = '';
+  let venue = '';
+  let ageGroup = '';
+  let capacity = '';
+  let coach = '';
+  let cat = '';
+  let dateISO = '';
+  let startTime = '';
+
+  // Match Arabic & English keywords for category & title
+  const rules = [
+    { re: /(football|soccer|futsal|كرة\s*القدم)/i, cat: 'ballGames', en: 'Football', ar: 'كرة القدم' },
+    { re: /(archery|bow|الرماية)/i, cat: 'archery', en: 'Archery', ar: 'الرماية' },
+    { re: /(volleyball|الكرة\s*الطائرة)/i, cat: 'ballGames', en: 'Volleyball', ar: 'الكرة الطائرة' },
+    { re: /(swimming|swim|pool|السباحة|المسبح)/i, cat: 'water', en: 'Swimming', ar: 'السباحة' },
+    { re: /(gym|fitness|اللياقة|الجيم)/i, cat: 'fitness', en: 'Gym & Fitness', ar: 'اللياقة البدنية' },
+    { re: /(basketball|كرة\s*السلة)/i, cat: 'ballGames', en: 'Basketball', ar: 'كرة السلة' },
+    { re: /(table\s*tennis|تنس\s*الطاولة)/i, cat: 'ballGames', en: 'Table Tennis', ar: 'تنس الطاولة' },
+    { re: /(tennis|التنس)/i, cat: 'ballGames', en: 'Tennis', ar: 'التنس' },
+    { re: /(chess|الشطرنج)/i, cat: 'mindGames', en: 'Chess', ar: 'الشطرنج' },
+    { re: /(quran|tajweed|القرآن|تحفيظ)/i, cat: 'religious', en: 'Learn Quran', ar: 'تحفيظ القرآن' },
+    { re: /(muay\s*thai|karate|taekwondo|boxing|الملاكمة|فنون\s*قتالية)/i, cat: 'combat', en: 'Martial Arts', ar: 'فنون قتالية' },
+    { re: /(workshop|ورشة|ورش\s*عمل|الجدوى|ريادة\s*الأعمال|التجارة)/i, cat: 'entrepreneur', en: 'Feasibility Study & Entrepreneurship Workshop', ar: 'ورشة دراسة الجدوى وريادة الأعمال' },
+    { re: /(art|drawing|الرسم)/i, cat: 'art', en: 'Drawing & Art', ar: 'الرسم والفنون' },
+  ];
+
+  for (const r of rules) {
+    if (r.re.test(text)) {
+      cat = r.cat;
+      name = r.en;
+      nameAr = r.ar;
+      break;
+    }
+  }
+
+  // Extract Arabic workshop/program title if present
+  for (const l of lines) {
+    const arTitle = l.match(/(?:ورشة\s*(?:بعنوان)?|برنامج|دورة)\s*[:\-]?\s*(.+)/);
+    if (arTitle && arTitle[1] && arTitle[1].trim().length >= 3) {
+      nameAr = arTitle[1].trim();
+      if (!name) name = nameAr;
+      break;
+    }
+  }
+  if (!nameAr) {
+    const arLine = lines.find(l => /[\u0600-\u06FF]{4,}/.test(l) && !/ينظم|مركز\s*شباب|وزارة\s*الرياضة|للتسجيل/i.test(l));
+    if (arLine) nameAr = arLine.slice(0, 80);
+  }
+
+  // Extract Coach / Trainer (English & Arabic)
+  for (const l of lines) {
+    const cm = l.match(/(?:Coach|Trainer|Instructor|المدربة|المدرب|يقدمها|تقدمها)\s*[:\/\-]?\s*(.+)/i);
+    if (cm && cm[1]) { coach = cm[1].trim(); break; }
+  }
+
+  // Extract Venue (English & Arabic)
+  for (const l of lines) {
+    const vm = l.match(/(?:Venue|Location|Place|Hall|Court|Pitch|المكان|المركز)\s*[:\-]?\s*(.+)/i);
+    if (vm && vm[1]) { venue = vm[1].trim(); break; }
+  }
+  if (!venue && /مركز\s*شباب\s*سميسمة\s*والظعاين|سميسمة\s*والظعاين/i.test(text)) {
+    venue = 'Saumaisma & Al-Daayen Youth Center';
+  }
+
+  // Extract Age Group (e.g. "من 16 - 22 سنة" or "10 - 39")
+  const ageM = text.match(/(?:الفئة\s*العمرية|Age[s]?|Years)?[^\d]{0,15}(\d{1,2})\s*(?:[-–—to]+)\s*(\d{1,2})/i);
+  if (ageM) {
+    ageGroup = `${ageM[1]} – ${ageM[2]}`;
+  }
+
+  // Extract Capacity
+  const capM = text.match(/(?:Capacity|Seats|Spots|Limit|Max)\s*[:\-]?\s*(\d{1,3})/i);
+  if (capM) capacity = capM[1];
+
+  // Extract Date (YYYY-MM-DD or DD-MM-YYYY)
+  const dateM = text.match(/\b((?:20\d{2})[-\/]\d{1,2}[-\/]\d{1,2})\b/);
+  if (dateM) dateISO = dateM[1].replace(/\//g, '-');
+
+  // Extract Time (e.g. 5:00 مساءً or 17:00)
+  const timeM = text.match(/\b(\d{1,2}:\d{2})\b/);
+  if (timeM) {
+    let [hh, mm] = timeM[1].split(':').map(Number);
+    if (/مساء|pm/i.test(text) && hh < 12) hh += 12;
+    startTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
+  const desc = lines.filter(l => !/^\d{7,}/.test(l)).slice(0, 8).join(' · ').slice(0, 320);
+
+  return { name, nameAr, venue, ageGroup, capacity, coach, cat, desc, dateISO, startTime };
+}
+
 async function scanProgramPosterFromFile(file) {
   const coverDataUrl = await readImage(file, 1000, 0.75);
   const { ocrCanvas } = await preprocessQidCanvas(file);
   let ocrText = '';
   try {
     const Tess = await loadTesseractScript();
-    const res = await Tess.recognize(ocrCanvas, 'eng');
+    let res;
+    try {
+      res = await Tess.recognize(ocrCanvas, 'eng+ara');
+    } catch (_) {
+      res = await Tess.recognize(ocrCanvas, 'eng');
+    }
     ocrText = (res && res.data && res.data.text) ? res.data.text : '';
   } catch (err) {
     console.warn('Poster OCR fallback:', err);
@@ -2060,7 +2183,8 @@ function facilitiesGridHtml(isAdminView) {
             ${isAvail
               ? `<button type="button" class="btn sm primary" data-book="${esc(f.id)}" style="flex:1">${svg('calendar')}${esc(t('bookFacility'))}</button>`
               : `<button type="button" class="btn sm" disabled style="flex:1">${esc(t('underMaintenance'))}</button>`}
-            ${isAdminView ? `<button type="button" class="btn sm" data-qr="book:${esc(f.id)}" title="${esc(t('qrCode'))}">${svg('qr')}</button>
+            ${isAdminView ? `<button type="button" class="btn sm" data-fexport="${esc(f.id)}" title="${esc(t('exportFacilityFile'))}">${svg('download')}</button>
+              <button type="button" class="btn sm" data-qr="book:${esc(f.id)}" title="${esc(t('qrCode'))}">${svg('qr')}</button>
               <button type="button" class="btn sm ghost" data-fedit="${esc(f.id)}" title="${esc(t('edit'))}">${svg('edit')}</button>` : ''}
           </div>
         </div>
@@ -2096,7 +2220,8 @@ function programTile(p) {
       <div><div class="pn">${esc(pName(p))}</div>
       <div class="pa">${esc(S.settings.lang === 'ar' ? p.name : (p.nameAr || ''))}</div></div>
       <div class="pm"><span>${esc(p.ageGroup || t('openToAll'))}</span>
-        ${cap ? `<span>· ${cap - n > 0 ? (cap - n) + ' ' + t('spotsLeft') : t('full')}</span>` : ''}</div>
+        ${cap ? `<span>· ${cap - n > 0 ? (cap - n) + ' ' + t('spotsLeft') : t('full')}</span>` : ''}
+        ${p.isPublic ? `<span class="chip g" style="padding:1px 7px;font-size:10.5px">${esc(t('publicNoMembershipBadge'))}</span>` : ''}</div>
     </div>
   </button>`;
 }
@@ -2251,6 +2376,12 @@ function joinForm(id) {
       </div>
       <div class="field"><label>${esc(t('guardian'))}</label><input type="text" id="j_guardian" placeholder="Guardian full name (under 18)"></div>
       <div class="field"><label>${esc(t('guardianPhone'))}</label><input type="tel" id="j_guardianPhone" dir="ltr" placeholder="+974 55XX XXXX"></div>
+      ${(!isMembership && p && !p.isPublic) ? `<div class="field full" style="background:var(--amber-bg);padding:10px 12px;border-radius:11px;border:1px solid rgba(214,146,0,.3)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:700;margin:0">
+          <input type="checkbox" id="j_alsoMembership" style="width:17px;height:17px;accent-color:var(--orange)">
+          <span>${esc(t('wantClubMembershipToo'))}</span>
+        </label>
+      </div>` : ''}
       <div class="field full"><label>${esc(t('note'))}</label><textarea id="j_note"></textarea></div>
     </div>`,
     onMount(root) {
@@ -2426,7 +2557,16 @@ function joinForm(id) {
               }
             }
 
-            let res = await sb.from('registrations').insert([fullPayload]);
+            const alsoMemb = (!isMembership && $('#j_alsoMembership') && $('#j_alsoMembership').checked);
+            const payloadsToInsert = [fullPayload];
+            if (alsoMemb) {
+              payloadsToInsert.push(Object.assign({}, fullPayload, {
+                type: 'membership',
+                program_id: null,
+                program_name: 'Club Membership'
+              }));
+            }
+            let res = await sb.from('registrations').insert(payloadsToInsert);
             if (res.error) {
               const msg = String(res.error.message || '');
               if (msg.includes('column') || msg.includes('schema cache')) {
@@ -2456,6 +2596,14 @@ function joinForm(id) {
           gender: basePayload.gender, guardian: basePayload.guardian || '', note: rawNote,
           created: todayISO(), status: 'pending'
         });
+        if (!isMembership && $('#j_alsoMembership') && $('#j_alsoMembership').checked) {
+          S.registrations.push({
+            id: uid(), type: 'membership', programId: '', programName: 'Club Membership',
+            name, nameAr: basePayload.name_ar || '', qid, country, place, photo, phone, email: basePayload.email || '', dob: dobv,
+            gender: basePayload.gender, guardian: basePayload.guardian || '', note: rawNote,
+            created: todayISO(), status: 'pending'
+          });
+        }
         save();
         showDone();
         return false;
@@ -2535,8 +2683,11 @@ function bookingForm(preselectFacId) {
         <div class="field"><label>${esc(t('qid'))} *</label>
           <input type="text" id="b_qid" dir="ltr" inputmode="numeric" maxlength="11" placeholder="289XXXXXXXX">
         </div>
-        <div class="field"><label>${esc(t('name'))} *</label>
-          <input type="text" id="b_name" placeholder="Full Name as on Qatar ID">
+        <div class="field"><label>${esc(t('nameAr'))} *</label>
+          <input type="text" id="b_nameAr" dir="rtl" placeholder="الاسم الكامل بالعربية">
+        </div>
+        <div class="field"><label>${esc(t('name'))}</label>
+          <input type="text" id="b_name" placeholder="Full Name in English (optional if Arabic entered)">
         </div>
         <div class="field"><label>${esc(t('phone'))} *</label>
           <input type="tel" id="b_phone" dir="ltr" placeholder="+974 55XX XXXX">
@@ -2642,7 +2793,9 @@ function bookingForm(preselectFacId) {
       const hrs = Number($('#b_hours').value) || 1;
       const endT = addHoursToTime(startT, hrs);
       const qid = $('#b_qid').value.replace(/\D/g, '').trim();
-      const name = $('#b_name').value.trim();
+      const nameAr = ($('#b_nameAr') ? $('#b_nameAr').value.trim() : '');
+      const nameEn = $('#b_name').value.trim();
+      const name = nameAr || nameEn;
       const phone = $('#b_phone').value.trim();
       const country = $('#b_country').value.trim();
 
@@ -2680,6 +2833,7 @@ function bookingForm(preselectFacId) {
         rate,
         totalQar,
         name,
+        nameAr: nameAr || (/[\u0600-\u06FF]/.test(name) ? name : ''),
         qid,
         country,
         phone,
@@ -2930,6 +3084,12 @@ function programForm(id) {
       <div class="field"><label>${esc(t('nameAr'))}</label><input type="text" id="p_nameAr" dir="rtl" value="${esc(p.nameAr)}"></div>
       <div class="field"><label>${esc(t('field'))} *</label><select id="p_cat">${FIELDS.map(f => `<option value="${f.id}" ${p.cat === f.id ? 'selected' : ''}>${f.icon} ${esc(S.settings.lang === 'ar' ? f.ar : f.en)}</option>`).join('')}</select></div>
       <div class="field"><label>${esc(t('status'))}</label><select id="p_active">${selectOpts(['true', 'false'], String(p.active !== false), v => v === 'true' ? t('active') : t('inactive'))}</select></div>
+      <div class="field full"><label>${esc(t('programAccessType'))}</label>
+        <select id="p_isPublic">
+          <option value="false" ${p.isPublic ? '' : 'selected'}>${esc(t('memberProgramOption'))}</option>
+          <option value="true" ${p.isPublic ? 'selected' : ''}>${esc(t('publicProgramOption'))}</option>
+        </select>
+      </div>
       <div class="field"><label>${esc(t('venue'))}</label><input type="text" id="p_venue" value="${esc(p.venue)}"></div>
       <div class="field"><label>${esc(t('ageGroup'))}</label><input type="text" id="p_age" value="${esc(p.ageGroup)}" placeholder="8 – 25"></div>
       <div class="field"><label>${esc(t('coach'))}</label><input type="text" id="p_coach" value="${esc(p.coach)}"></div>
@@ -3003,6 +3163,7 @@ function programForm(id) {
                 drawCover();
               }
               if (info.name) $('#p_name', root).value = info.name;
+              if (info.nameAr && $('#p_nameAr', root)) $('#p_nameAr', root).value = info.nameAr;
               if (info.cat && $('#p_cat', root)) $('#p_cat', root).value = info.cat;
               if (info.venue) $('#p_venue', root).value = info.venue;
               if (info.ageGroup) $('#p_age', root).value = info.ageGroup;
@@ -3027,6 +3188,7 @@ function programForm(id) {
         id: p.id || uid(), name, nameAr: $('#p_nameAr').value.trim(),
         icon: $('#p_icon').value.trim() || '🏅', color: $('#p_color').value,
         cat: $('#p_cat').value, active: $('#p_active').value === 'true',
+        isPublic: ($('#p_isPublic') ? $('#p_isPublic').value === 'true' : false),
         venue: $('#p_venue').value.trim(), ageGroup: $('#p_age').value.trim(),
         coach: $('#p_coach').value.trim(), coachPhone: $('#p_coachPhone').value.trim(),
         capacity: $('#p_capacity').value, desc: $('#p_desc').value.trim()
@@ -4471,6 +4633,7 @@ function viewAdminRentals() {
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
       <h3 style="font-size:16px">${esc(t('facilityRentals'))}</h3>
       <div style="flex:1"></div>
+      <button type="button" class="btn ok sm" id="btnAllSeparateRentals">${svg('download')}${esc(t('downloadAllSeparateRentals'))}</button>
       <button type="button" class="btn accent sm" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>
     </div>
     ${facilitiesGridHtml(true)}
@@ -5426,6 +5589,35 @@ function doBackup() {
   if (page === 'settings') render();
 }
 
+function exportSingleFacilityFile(fid) {
+  const f = facById(fid);
+  const fBookings = (S.bookings || []).filter(b => b.facilityId === fid);
+  const titleAr = f ? (f.nameAr || f.name) : fid;
+  const titleEn = f ? f.name : fid;
+  const rows = [
+    [`سجل حجوزات المرفق (منفصل عن عضوية النادي) — ${titleAr} (${titleEn})`],
+    ['تاريخ التصدير', todayISO(), 'إجمالي الحجوزات', fBookings.length],
+    [],
+    ['رقم الحجز (Ref)', 'المرفق (عربي)', 'المرفق (إنجليزي)', 'التاريخ', 'وقت البدء', 'وقت النهاية', 'الساعات', 'سعر الساعة (ر.ق)', 'الإجمالي (ر.ق)', 'الاسم (عربي)', 'الاسم (إنجليزي)', 'الرقم الشخصي (QID)', 'الدولة', 'الجوال', 'الفريق', 'الحالة'],
+    ...fBookings.map(b => [
+      b.ref || '', titleAr, titleEn, b.date || '', b.startTime || '', b.endTime || '',
+      b.hours || 1, b.rate || 0, b.totalQar || 0,
+      b.nameAr || (/[\u0600-\u06FF]/.test(b.name || '') ? b.name : ''),
+      b.name || '', b.qid || '', b.country || '', b.phone || '', b.team || '', t(b.status || 'pending')
+    ])
+  ];
+  const slug = String(fid || 'facility').replace(/[^a-z0-9-]+/gi, '-');
+  download(`SAYC-Rental-${slug}-${todayISO()}.csv`, csv(rows), 'text/csv');
+  toast(`${t('saved')} · ${titleAr}`);
+}
+
+function exportAllSeparateFacilityFiles() {
+  const facs = S.facilities || [];
+  facs.forEach((f, idx) => {
+    setTimeout(() => exportSingleFacilityFile(f.id), idx * 260);
+  });
+}
+
 function downloadFullAnnualExcel() {
   const yr = new Date().getFullYear();
   const rows = [
@@ -5797,7 +5989,7 @@ function wireView() {
   set('#s_center', 'centerName', 'SAYC'); set('#s_centerAr', 'centerNameAr');
   set('#s_phone', 'phone'); set('#s_email', 'email'); set('#s_address', 'address');
   set('#s_about', 'about'); set('#s_aboutAr', 'aboutAr');
-  set('#s_publicUrl', 'publicUrl'); set('#s_lang', 'lang', 'en'); set('#s_theme', 'theme', 'light');
+  set('#s_publicUrl', 'publicUrl'); set('#s_lang', 'lang', 'ar'); set('#s_theme', 'theme', 'light');
   bind('#s_minAge', 'change', e => { S.settings.minAge = +e.target.value || 0; save(); render(); });
   bind('#s_maxAge', 'change', e => { S.settings.maxAge = +e.target.value || 99; save(); render(); });
 
@@ -5852,6 +6044,8 @@ document.addEventListener('click', e => {
   const prog = hit('data-prog'); if (prog) { programDetail(prog); return; }
   const join = hit('data-join'); if (join) { closeModal(); setTimeout(() => joinForm(join), 60); return; }
   const bookTarget = hit('data-book'); if (bookTarget) { closeModal(); setTimeout(() => bookingForm(bookTarget), 60); return; }
+  if (e.target.closest('#btnAllSeparateRentals')) { exportAllSeparateFacilityFiles(); return; }
+  const fexpId = hit('data-fexport'); if (fexpId) { exportSingleFacilityFile(fexpId); return; }
   const feditId = hit('data-fedit'); if (feditId) { editFacilityModal(feditId); return; }
   const bf = hit('data-bfilter'); if (bf) { rentalFilter = bf; render(); return; }
   if (hit('data-bsync')) { syncFacilityBookings(true); return; }

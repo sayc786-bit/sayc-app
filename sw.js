@@ -1,5 +1,5 @@
 /* SAYC offline cache v3 */
-const CACHE = 'sayc-v9';
+const CACHE = 'sayc-v10';
 const ASSETS = ['index.html', 'manifest.webmanifest',
   'icons/logo.jpg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.png'];
 
