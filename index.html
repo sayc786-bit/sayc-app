@@ -331,6 +331,25 @@ html[dir="rtl"] .toast{transform:translateX(50%)}
   th,td{padding:6px 8px}
   @page{margin:14mm}
 }
+.adm-logout-bar{
+  background:linear-gradient(90deg,var(--blue-d),var(--blue));
+  color:#fff;padding:7px 22px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.14);
+  position:sticky;top:0;z-index:25;
+}
+.adm-logout-bar .btn.logout-pill{
+  background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;
+  padding:4px 11px;font-size:12px;border-radius:99px;
+}
+.adm-logout-bar .btn.logout-pill:hover{background:#fff;color:var(--blue-d);border-color:#fff}
+@media (max-width:900px){
+  .adm-logout-bar{padding:7px 14px;font-size:11.5px}
+  .topbar{top:35px}
+  .adm-logout-bar .adm-user-email{display:none}
+}
+@media print{
+  .adm-logout-bar{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -438,10 +457,13 @@ function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function csv(rows) {
-  return rows.map(r => r.map(c => {
-    const s = String(c ?? '');
-    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const body = rows.map(r => r.map(c => {
+    let s = String(c ?? '');
+    // Prevent CSV formula injection (=, +, -, @, tab, CR) in Excel
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }).join(',')).join('\r\n');
+  return '\uFEFF' + body;
 }
 function readImage(file, maxW, quality) {
   return new Promise((resolve, reject) => {
@@ -678,6 +700,29 @@ const I18N = {
     rentalRule3: 'Present this Booking Pass and your valid Qatar ID at the reception desk upon arrival.',
     rentalRule4: 'Keep the pitch/hall clean and follow all instructions from Youth Center supervisors.',
     totalRevenue: 'Confirmed Revenue',
+    guardianPhone: 'Guardian Mobile',
+    exportExcel: 'Export Excel (.csv)',
+    logoutBtn: 'Logout',
+    sessionLocked: 'Session locked for security',
+    securityNotice: 'Protected Admin Session · Auto-locks after inactivity',
+    tooManyAttempts: 'Too many failed attempts. Please wait 30 seconds.',
+    bookingConfirmedBanner: 'Booking Confirmed & Ready for Pass',
+    fullDocBackup: 'Full 1-Year Documentation Backup',
+    fullDocBackupDesc: 'Download a complete documentation package (Members, 1-Year Cards, Facility Rentals & Programs) for annual auditing and safekeeping.',
+    downloadFullDocPack: 'Download Full 1-Year Archive (.html + .json)',
+    downloadFullExcelPack: 'Export Full Annual Excel (.csv)',
+    scanProgramPoster: 'Scan Program Poster (Auto-Fill)',
+    scanProgramPosterHint: 'Upload a program poster or flyer photo — title, venue, age group, capacity & details will auto-fill below.',
+    scanningPoster: 'Reading program poster details…',
+    posterExtractedOk: 'Program details extracted from poster! Review & save.',
+    scanMemberQrEnroll: 'Scan Member Card QR (Auto-Register)',
+    scanMemberQrHint: 'Scan a member\'s 1-Year SAYC Card QR code (camera or photo) to auto-fill and enroll into this program.',
+    scanningMemberQr: 'Reading Member Card QR…',
+    memberQrDetected: 'Member Card verified! Auto-filled member details.',
+    memberQrNotFound: 'No valid SAYC Member QR found in that image — you can still fill manually below.',
+    quickEnrollById: 'Quick Enroll by Member ID / QR',
+    autoEnrolledDone: 'Member automatically enrolled into program!',
+    backupLastSaved: 'Last Full Backup',
   },
   ar: {
     home: 'الرئيسية', programs: 'البرامج', schedule: 'الجدول', about: 'عن المركز',
@@ -876,6 +921,29 @@ const I18N = {
     rentalRule3: 'إبراز تصريح الحجز والبطاقة الشخصية القطرية عند مكتب الاستقبال.',
     rentalRule4: 'المحافظة على نظافة المرفق والالتزام بتعليمات مشرفي المركز.',
     totalRevenue: 'إيرادات الحجوزات المؤكدة',
+    guardianPhone: 'رقم ولي الأمر',
+    exportExcel: 'تصدير إكسل (Excel)',
+    logoutBtn: 'تسجيل الخروج',
+    sessionLocked: 'تم قفل الجلسة لأسباب أمنية',
+    securityNotice: 'جلسة إدارة محمية · قفل تلقائي عند عدم النشاط',
+    tooManyAttempts: 'محاولات كثيرة غير صحيحة. يرجى الانتظار 30 ثانية.',
+    bookingConfirmedBanner: 'تم تأكيد الحجز وإصدار التصريح',
+    fullDocBackup: 'النسخ الاحتياطي الشامل للتوثيق السنوي (1 سنة)',
+    fullDocBackupDesc: 'تحميل ملف توثيق كامل يشمل جميع الأعضاء، البطاقات السنوية، حجوزات الملاعب، والبرامج للأرشفة السنوية.',
+    downloadFullDocPack: 'تحميل ملف التوثيق السنوي الشامل',
+    downloadFullExcelPack: 'تصدير التقرير السنوي الشامل (Excel)',
+    scanProgramPoster: 'مسح بوستر البرنامج (تعبئة تلقائية)',
+    scanProgramPosterHint: 'ارفع صورة إعلان أو بوستر البرنامج لتعبئة الاسم والمكان والفئة العمرية والتفاصيل تلقائياً.',
+    scanningPoster: 'جاري قراءة تفاصيل البوستر…',
+    posterExtractedOk: 'تم استخراج تفاصيل البرنامج! يرجى المراجعة والحفظ.',
+    scanMemberQrEnroll: 'مسح باركود بطاقة العضو (تسجيل تلقائي)',
+    scanMemberQrHint: 'امسح رمز QR الموجود على بطاقة العضو السنوية لتعبئة بياناته وتسجيله في البرنامج تلقائياً.',
+    scanningMemberQr: 'جاري قراءة رمز بطاقة العضو…',
+    memberQrDetected: 'تم التحقق من بطاقة العضو وتعبئة البيانات تلقائياً!',
+    memberQrNotFound: 'لم يتم العثور على رمز بطاقة SAYC في الصورة — يمكنك الإدخال يدوياً.',
+    quickEnrollById: 'تسجيل سريع برقم العضوية / QR',
+    autoEnrolledDone: 'تم تسجيل العضو في البرنامج تلقائياً!',
+    backupLastSaved: 'آخر نسخة احتياطية شاملة',
   }
 };
 const t = k => (I18N[S.settings.lang] && I18N[S.settings.lang][k]) || I18N.en[k] || k;
@@ -1372,6 +1440,194 @@ async function scanQatarIdFromFile(file) {
   return parsed;
 }
 
+/* --------------------- Program Poster OCR Auto-Fill ---------------------- */
+function parseProgramPosterText(rawText) {
+  const text = String(rawText || '');
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
+  let name = '';
+  let venue = '';
+  let ageGroup = '';
+  let capacity = '';
+  let coach = '';
+  let cat = '';
+
+  // Match known sports/activities for category & title
+  const catKeywords = [
+    { re: /\b(football|soccer|futsal)\b/i, cat: 'ballGames', title: 'Football' },
+    { re: /\b(archery|bow)\b/i, cat: 'archery', title: 'Archery' },
+    { re: /\b(volleyball)\b/i, cat: 'ballGames', title: 'Volleyball' },
+    { re: /\b(swimming|swim|pool)\b/i, cat: 'water', title: 'Swimming' },
+    { re: /\b(gym|fitness|bodybuilding|crossfit)\b/i, cat: 'fitness', title: 'Gym & Fitness' },
+    { re: /\b(basketball)\b/i, cat: 'ballGames', title: 'Basketball' },
+    { re: /\b(table\s*tennis|ping\s*pong)\b/i, cat: 'ballGames', title: 'Table Tennis' },
+    { re: /\b(tennis)\b/i, cat: 'ballGames', title: 'Tennis' },
+    { re: /\b(chess)\b/i, cat: 'mindGames', title: 'Chess' },
+    { re: /\b(quran|tajweed|islamic)\b/i, cat: 'religious', title: 'Learn Quran' },
+    { re: /\b(muay\s*thai|karate|taekwondo|boxing|judo|martial)\b/i, cat: 'combat', title: 'Martial Arts' },
+    { re: /\b(workshop|robotics|coding|technology)\b/i, cat: 'technology', title: 'Workshop' },
+    { re: /\b(art|drawing|painting)\b/i, cat: 'art', title: 'Drawing & Art' },
+  ];
+
+  for (const item of catKeywords) {
+    if (item.re.test(text)) {
+      cat = item.cat;
+      name = item.title;
+      break;
+    }
+  }
+
+  // Extract explicit Title / Program line if present
+  for (const l of lines) {
+    const tm = l.match(/(?:Program|Activity|Course|Title|Event)\s*[:\-]\s*(.+)/i);
+    if (tm && tm[1] && tm[1].trim().length >= 3) {
+      name = tm[1].trim();
+      break;
+    }
+  }
+  if (!name && lines.length) {
+    const topLine = lines.find(l => !/sayc|ministry|youth\s*center|qatar/i.test(l) && /[A-Za-z]{3,}/.test(l));
+    if (topLine) name = topLine.slice(0, 60);
+  }
+
+  // Extract Venue / Location
+  for (const l of lines) {
+    const vm = l.match(/(?:Venue|Location|Place|Hall|Court|Pitch)\s*[:\-]\s*(.+)/i);
+    if (vm && vm[1]) { venue = vm[1].trim(); break; }
+  }
+  if (!venue) {
+    const vInline = text.match(/\b(Main\s*pitch|Indoor\s*court|Swimming\s*pool|Fitness\s*hall|Activity\s*room|Games\s*room|Hall\s*[A-Z0-9]|Outdoor\s*pitch)\b/i);
+    if (vInline) venue = vInline[1];
+  }
+
+  // Extract Age Group (e.g. "10 - 39", "Ages 10 to 18")
+  const ageM = text.match(/(?:Age[s]?|Years)?\s*(\d{1,2})\s*(?:[-–to]+)\s*(\d{1,2})\s*(?:yrs|years)?/i);
+  if (ageM) {
+    ageGroup = `${ageM[1]} – ${ageM[2]}`;
+  }
+
+  // Extract Capacity / Seats
+  const capM = text.match(/(?:Capacity|Seats|Spots|Limit|Max)\s*[:\-]?\s*(\d{1,3})/i);
+  if (capM) capacity = capM[1];
+
+  // Extract Coach / Trainer
+  for (const l of lines) {
+    const cm = l.match(/(?:Coach|Trainer|Instructor)\s*[:\-]\s*(.+)/i);
+    if (cm && cm[1]) { coach = cm[1].trim(); break; }
+  }
+
+  // Clean description from OCR lines
+  const desc = lines.slice(0, 8).join(' · ').slice(0, 320);
+
+  return { name, venue, ageGroup, capacity, coach, cat, desc };
+}
+
+async function scanProgramPosterFromFile(file) {
+  const coverDataUrl = await readImage(file, 1000, 0.75);
+  const { ocrCanvas } = await preprocessQidCanvas(file);
+  let ocrText = '';
+  try {
+    const Tess = await loadTesseractScript();
+    const res = await Tess.recognize(ocrCanvas, 'eng');
+    ocrText = (res && res.data && res.data.text) ? res.data.text : '';
+  } catch (err) {
+    console.warn('Poster OCR fallback:', err);
+  }
+  const parsed = parseProgramPosterText(ocrText);
+  parsed.coverDataUrl = coverDataUrl;
+  return parsed;
+}
+
+/* --------------------- Member Card QR Auto-Registration ------------------ */
+function parseSaycCardQrPayload(rawQrText) {
+  const raw = String(rawQrText || '').trim();
+  if (!raw) return null;
+
+  // Format 1: URL with ?verify=SAYC-0001&n=...&q=...&iss=...&exp=...
+  if (raw.includes('verify=')) {
+    try {
+      const u = new URL(raw);
+      const code = (u.searchParams.get('verify') || '').trim();
+      const name = (u.searchParams.get('n') || '').trim();
+      const qid = (u.searchParams.get('q') || '').replace(/\D/g, '');
+      const exp = (u.searchParams.get('exp') || '').trim();
+      if (code || qid) return { code, name, qid, exp };
+    } catch (_) {}
+  }
+
+  // Format 2: Legacy pipe format "SAYC MEMBER | ID: SAYC-0001 | Name: ... | QID: ... | Valid Until: ..."
+  const idM = raw.match(/ID:\s*(SAYC-[0-9A-Za-z-]+)/i) || raw.match(/\b(SAYC-\d{3,})\b/i);
+  const nameM = raw.match(/Name:\s*([^|]+)/i);
+  const qidM = raw.match(/QID:\s*(\d{11})/i) || raw.match(/\b([23]\d{10})\b/);
+  const expM = raw.match(/Valid\s*Until:\s*(\d{4}-\d{2}-\d{2})/i);
+  if (idM || qidM) {
+    return {
+      code: idM ? idM[1].trim() : '',
+      name: nameM ? nameM[1].trim() : '',
+      qid: qidM ? qidM[1].trim() : '',
+      exp: expM ? expM[1].trim() : ''
+    };
+  }
+  return null;
+}
+
+function loadJsQrScript() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    s.onload = () => window.jsQR ? resolve(window.jsQR) : reject(new Error('jsQR unavailable'));
+    s.onerror = () => reject(new Error('jsQR load failed'));
+    document.head.appendChild(s);
+  });
+}
+
+async function decodeMemberCardQrFromFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error('bad image'));
+    const fr = new FileReader();
+    fr.onerror = reject;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = async () => {
+        // 1. Try native BarcodeDetector first
+        if ('BarcodeDetector' in window) {
+          try {
+            const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+            const found = await det.detect(img);
+            for (const c of found) {
+              const parsed = parseSaycCardQrPayload(c.rawValue);
+              if (parsed) return resolve(parsed);
+            }
+          } catch (_) {}
+        }
+
+        // 2. Fallback to jsQR canvas scan (works on all iOS/desktop browsers)
+        try {
+          const jsQR = await loadJsQrScript();
+          const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const qr = jsQR(imgData.data, w, h);
+          if (qr && qr.data) {
+            const parsed = parseSaycCardQrPayload(qr.data);
+            if (parsed) return resolve(parsed);
+          }
+        } catch (_) {}
+
+        resolve(null);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
 /* ------------------------ Facility Bookings Sync ------------------------- */
 let rtBookingsChannel = null;
 
@@ -1653,6 +1909,17 @@ function shellAdmin(inner, title, sub, actions) {
       </div>
     </aside>
     <div class="main">
+      <div class="adm-logout-bar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span>🔒</span>
+          <b>SAYC ADMIN</b>
+          ${adminUser && adminUser.email ? `<span class="adm-user-email" style="opacity:.88">· ${esc(adminUser.email)}</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="btn logout-pill" data-lang>${S.settings.lang === 'ar' ? 'English' : 'العربية'}</button>
+          <button type="button" class="btn logout-pill" data-exit-admin>${svg('unlock', 'style="width:14px;height:14px"')}${esc(t('logoutBtn'))}</button>
+        </div>
+      </div>
       <header class="topbar">
         <div class="mob-brand">
           <img src="${LOGO}" alt="SAYC">
@@ -1958,7 +2225,15 @@ function joinForm(id) {
   openModal({
     title: modalTitle,
     saveLabel: t('submit'),
-    body: `${isMembership ? `<div style="background:var(--blue-3);color:var(--blue-d);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:14px;font-weight:550">🏅 ${esc(t('clubMembershipSub'))}</div>` : ''}
+    body: `${isMembership ? `<div style="background:var(--blue-3);color:var(--blue-d);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:14px;font-weight:550">🏅 ${esc(t('clubMembershipSub'))}</div>`
+      : `<div style="background:var(--blue-3);border:1px solid rgba(27,127,184,.25);border-radius:14px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:750;font-size:13.5px;color:var(--blue-d)">🪪 ${esc(t('scanMemberQrEnroll'))}</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:2px">${esc(t('scanMemberQrHint'))}</div>
+          </div>
+          <button type="button" class="btn primary sm" id="btnScanMemberCardQr">${svg('qr')}${esc(t('scanMemberQrEnroll'))}</button>
+        </div>
+        <div id="memberQrScanStatus" style="margin-bottom:10px"></div>`}
       ${countryPlaceDatalists()}
       <div class="fgrid">
       <div class="field full"><label>${esc(t('name'))} *</label><input type="text" id="j_name" placeholder="e.g. Mohammed Al-Kuwari"></div>
@@ -1974,7 +2249,8 @@ function joinForm(id) {
         <div id="jPhotoBox"></div>
         <div style="font-size:11.5px;color:var(--text-3)">${esc(t('passportPhotoHint'))}</div>
       </div>
-      <div class="field full"><label>${esc(t('guardian'))}</label><input type="text" id="j_guardian" placeholder="Name & Mobile Number (for youth under 18)"></div>
+      <div class="field"><label>${esc(t('guardian'))}</label><input type="text" id="j_guardian" placeholder="Guardian full name (under 18)"></div>
+      <div class="field"><label>${esc(t('guardianPhone'))}</label><input type="tel" id="j_guardianPhone" dir="ltr" placeholder="+974 55XX XXXX"></div>
       <div class="field full"><label>${esc(t('note'))}</label><textarea id="j_note"></textarea></div>
     </div>`,
     onMount(root) {
@@ -2004,6 +2280,67 @@ function joinForm(id) {
           });
         }
       });
+      const scanCardBtn = $('#btnScanMemberCardQr', root);
+      if (scanCardBtn) {
+        scanCardBtn.addEventListener('click', () => {
+          pickImages(false, async files => {
+            if (!files[0]) return;
+            const stBox = $('#memberQrScanStatus', root);
+            scanCardBtn.disabled = true;
+            if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--blue-3);color:var(--blue-d);font-size:12.5px;font-weight:650">⏳ ${esc(t('scanningMemberQr'))}</div>`;
+            try {
+              const info = await decodeMemberCardQrFromFile(files[0]);
+              if (!info) {
+                if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:12.5px">${esc(t('memberQrNotFound'))}</div>`;
+                return;
+              }
+              const matchedM = S.members.find(m =>
+                (info.code && String(m.code || '').toLowerCase() === info.code.toLowerCase()) ||
+                (info.qid && String(m.qid || '') === info.qid)
+              );
+              if (matchedM) {
+                if (matchedM.name) $('#j_name', root).value = matchedM.name;
+                if (matchedM.nameAr) $('#j_nameAr', root).value = matchedM.nameAr;
+                if (matchedM.qid) $('#j_qid', root).value = matchedM.qid;
+                if (matchedM.phone) $('#j_phone', root).value = matchedM.phone;
+                if (matchedM.dob) $('#j_dob', root).value = matchedM.dob;
+                if (matchedM.country) $('#j_country', root).value = matchedM.country;
+                if (matchedM.place) $('#j_place', root).value = matchedM.place;
+                if (matchedM.gender) $('#j_gender', root).value = matchedM.gender;
+                if (matchedM.email) $('#j_email', root).value = matchedM.email;
+                if (matchedM.guardian) $('#j_guardian', root).value = matchedM.guardian;
+                if (matchedM.guardianPhone && $('#j_guardianPhone', root)) $('#j_guardianPhone', root).value = matchedM.guardianPhone;
+                if (matchedM.photo) { photoData = matchedM.photo; drawPhotoBox(); }
+
+                // If Admin is logged in, enroll immediately into the program!
+                if (admin && p) {
+                  matchedM.programs = matchedM.programs || [];
+                  if (!matchedM.programs.includes(p.id)) matchedM.programs.push(p.id);
+                  save();
+                  closeModal();
+                  render();
+                  toast(`${t('autoEnrolledDone')} (${matchedM.name} · ${matchedM.code})`);
+                  return;
+                }
+              } else {
+                if (info.name) $('#j_name', root).value = info.name;
+                if (info.qid) $('#j_qid', root).value = info.qid;
+                const infC = inferCountryFromQid(info.qid);
+                if (infC) $('#j_country', root).value = infC;
+              }
+              if (stBox) {
+                stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);font-size:12.5px;font-weight:650">
+                  ✓ ${esc(t('memberQrDetected'))} ${info.code ? '(' + esc(info.code) + ')' : ''}
+                </div>`;
+              }
+            } catch (_) {
+              if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--red-bg);color:var(--red);font-size:12.5px">${esc(t('badImage'))}</div>`;
+            } finally {
+              scanCardBtn.disabled = false;
+            }
+          });
+        });
+      }
       root._getPhoto = () => photoData;
     },
     onSave(modalEl) {
@@ -2043,7 +2380,11 @@ function joinForm(id) {
         email: $('#j_email').value.trim() || null,
         dob: dobv || null,
         gender: $('#j_gender').value || 'male',
-        guardian: $('#j_guardian').value.trim() || null,
+        guardian: (function(){
+          const gn = ($('#j_guardian') ? $('#j_guardian').value.trim() : '');
+          const gp = ($('#j_guardianPhone') ? $('#j_guardianPhone').value.trim() : '');
+          return gp ? (gn ? `${gn} · ${gp}` : gp) : (gn || null);
+        })(),
         note: fallbackNote,
         status: 'pending'
       };
@@ -2575,7 +2916,16 @@ function programForm(id) {
   openModal({
     wide: true,
     title: id === 'new' ? t('addProgram') : t('editProgram'),
-    body: `<div class="fgrid">
+    body: `
+      <div style="background:var(--blue-3);border:1px solid rgba(27,127,184,.25);border-radius:14px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:750;font-size:13.5px;color:var(--blue-d)">🖼️ ${esc(t('scanProgramPoster'))}</div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:2px">${esc(t('scanProgramPosterHint'))}</div>
+        </div>
+        <button type="button" class="btn primary sm" id="btnScanProgPoster">${svg('upload')}${esc(t('scanProgramPoster'))}</button>
+      </div>
+      <div id="progPosterScanStatus" style="margin-bottom:10px"></div>
+      <div class="fgrid">
       <div class="field"><label>${esc(t('programName'))} *</label><input type="text" id="p_name" value="${esc(p.name)}"></div>
       <div class="field"><label>${esc(t('nameAr'))}</label><input type="text" id="p_nameAr" dir="rtl" value="${esc(p.nameAr)}"></div>
       <div class="field"><label>${esc(t('field'))} *</label><select id="p_cat">${FIELDS.map(f => `<option value="${f.id}" ${p.cat === f.id ? 'selected' : ''}>${f.icon} ${esc(S.settings.lang === 'ar' ? f.ar : f.en)}</option>`).join('')}</select></div>
@@ -2639,6 +2989,34 @@ function programForm(id) {
         }
         const gd = e.target.closest('[data-gdel]');
         if (gd) { e.preventDefault(); gallery.splice(+gd.dataset.gdel, 1); drawGal(); }
+        if (e.target.closest('#btnScanProgPoster')) {
+          pickImages(false, async files => {
+            if (!files[0]) return;
+            const scanBtn = $('#btnScanProgPoster', root);
+            const stBox = $('#progPosterScanStatus', root);
+            scanBtn.disabled = true;
+            if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--blue-3);color:var(--blue-d);font-size:12.5px;font-weight:650">⏳ ${esc(t('scanningPoster'))}</div>`;
+            try {
+              const info = await scanProgramPosterFromFile(files[0]);
+              if (info.coverDataUrl) {
+                cover = info.coverDataUrl;
+                drawCover();
+              }
+              if (info.name) $('#p_name', root).value = info.name;
+              if (info.cat && $('#p_cat', root)) $('#p_cat', root).value = info.cat;
+              if (info.venue) $('#p_venue', root).value = info.venue;
+              if (info.ageGroup) $('#p_age', root).value = info.ageGroup;
+              if (info.capacity) $('#p_capacity', root).value = info.capacity;
+              if (info.coach) $('#p_coach', root).value = info.coach;
+              if (info.desc && !$('#p_desc', root).value.trim()) $('#p_desc', root).value = info.desc;
+              if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);font-size:12.5px;font-weight:650">✓ ${esc(t('posterExtractedOk'))}</div>`;
+            } catch (_) {
+              if (stBox) stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--red-bg);color:var(--red);font-size:12.5px">${esc(t('badImage'))}</div>`;
+            } finally {
+              scanBtn.disabled = false;
+            }
+          });
+        }
       });
       root._photos = () => ({ cover, gallery });
     },
@@ -2678,11 +3056,41 @@ function enrolModal(id) {
   };
   openModal({
     title: pName(p) + ' — ' + t('enrolledMembers'),
-    body: `<div class="search" style="max-width:none;margin-bottom:8px">${svg('search')}<input type="text" id="enrq" placeholder="${esc(t('search'))}"></div>
+    body: `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <div class="search" style="max-width:none;flex:1;min-width:180px">${svg('search')}<input type="text" id="enrq" placeholder="${esc(t('search'))} (Name / SAYC-0001 / QID)"></div>
+        <button type="button" class="btn sm primary" id="btnEnrolScanQr">${svg('qr')}${esc(t('scanMemberQrEnroll'))}</button>
+      </div>
       <div style="font-size:12.5px;color:var(--text-2);margin-bottom:4px"><span id="enrCount">${draft.size}</span> ${esc(t('enrolled'))}${+p.capacity ? ' / ' + p.capacity : ''}</div>
       <div id="enrList" style="max-height:46vh;overflow:auto">${listHtml('')}</div>`,
     onMount(root) {
       $('#enrq', root).addEventListener('input', () => { $('#enrList', root).innerHTML = listHtml($('#enrq', root).value); });
+      const qrEnrBtn = $('#btnEnrolScanQr', root);
+      if (qrEnrBtn) {
+        qrEnrBtn.addEventListener('click', () => {
+          pickImages(false, async files => {
+            if (!files[0]) return;
+            qrEnrBtn.disabled = true;
+            try {
+              const info = await decodeMemberCardQrFromFile(files[0]);
+              if (!info) { toast(t('memberQrNotFound')); return; }
+              const m = S.members.find(x =>
+                (info.code && String(x.code || '').toLowerCase() === info.code.toLowerCase()) ||
+                (info.qid && String(x.qid || '') === info.qid)
+              );
+              if (m) {
+                draft.add(m.id);
+                $('#enrList', root).innerHTML = listHtml($('#enrq', root).value);
+                $('#enrCount', root).textContent = draft.size;
+                toast(`✓ ${m.name} (${m.code})`);
+              } else {
+                toast(t('noMemberMatch'));
+              }
+            } finally {
+              qrEnrBtn.disabled = false;
+            }
+          });
+        });
+      }
       root.addEventListener('change', e => {
         const cb = e.target.closest('[data-enr]'); if (!cb) return;
         cb.checked ? draft.add(cb.dataset.enr) : draft.delete(cb.dataset.enr);
@@ -2796,6 +3204,9 @@ function viewMembers() {
     <div style="flex:1"></div>
     <button type="button" class="btn sm primary" data-print-members="1" ${list.length ? '' : 'disabled'}>
       ${svg('print')}${selCount ? `${esc(t('printSelected'))} (${selCount})` : `${esc(t('printList'))} (${list.length})`}
+    </button>
+    <button type="button" class="btn sm ok" data-act="csv" ${list.length ? '' : 'disabled'}>
+      ${svg('download')}${esc(t('exportExcel'))}
     </button>
     <button type="button" class="btn sm accent" data-renew-modal="1">${svg('refresh')}${esc(t('renewById'))}</button>
   </div>
@@ -3123,7 +3534,8 @@ function memberForm(id) {
       <div class="field"><label>${esc(t('joined'))}</label><input type="date" id="m_joined" value="${esc(m.joined || today)}"></div>
       <div class="field"><label>${esc(t('validUntil'))}</label><input type="date" id="m_expiresAt" value="${esc(m.expiresAt || addOneYearISO(m.joined || today))}"></div>
       <div class="field full"><label>${esc(t('passportPhoto'))}</label><div id="mPhotoBox"></div></div>
-      <div class="field full"><label>${esc(t('guardian'))}</label><input type="text" id="m_guardian" value="${esc(m.guardian || '')}"></div>
+      <div class="field"><label>${esc(t('guardian'))}</label><input type="text" id="m_guardian" value="${esc(m.guardian || '')}"></div>
+      <div class="field"><label>${esc(t('guardianPhone'))}</label><input type="tel" id="m_guardianPhone" dir="ltr" value="${esc(m.guardianPhone || '')}"></div>
       <div class="field full"><label>${esc(t('memberPrograms'))}</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;padding:10px">
           ${S.programs.map(p => `<label style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-size:13px">
@@ -3179,6 +3591,7 @@ function memberForm(id) {
         dob: $('#m_dob').value, gender: $('#m_gender').value, status: $('#m_status').value,
         joined, expiresAt: $('#m_expiresAt').value || addOneYearISO(joined),
         guardian: $('#m_guardian').value.trim(),
+        guardianPhone: ($('#m_guardianPhone') ? $('#m_guardianPhone').value.trim() : (m.guardianPhone || '')),
         notes: $('#m_notes').value.trim(), programs: Array.from(sel)
       };
       const i = S.members.findIndex(x => x.id === rec.id);
@@ -3230,6 +3643,7 @@ function memberProfile(id) {
         ${row(t('joined'), fmtDate(m.joined))}
         ${row(t('validUntil'), fmtDate(v.expiry))}
         ${row(t('guardian'), m.guardian)}
+        ${row(t('guardianPhone'), m.guardianPhone || (m.guardian && m.guardian.includes('·') ? m.guardian.split('·').slice(1).join('·').trim() : ''))}
         ${m.notes ? `<div style="margin-top:12px;padding:11px;background:var(--surface-2);border-radius:10px;font-size:13.5px">${esc(m.notes)}</div>` : ''}
       </div>
       <div>
@@ -3565,6 +3979,7 @@ function buildCardData(m, regFallback) {
     place: m.place || r.place || 'Al Daayen',
     photo: m.photo || r.photo || '',
     phone: m.phone || r.phone || '',
+    guardian: [m.guardian || r.guardian || '', m.guardianPhone || ''].filter(Boolean).join(' · '),
     category: categoryLabel,
     issueISO: issue,
     issueDate: fmtDate(issue),
@@ -3750,7 +4165,10 @@ async function generateCardCanvas(cData) {
 
   drawField('REGISTRATION NO. · رقم التسجيل', cData.code, 108, 694, '#1B7FB8');
   drawField('QATAR ID (QID) · الرقم الشخصي', cData.qid, 108, 768, '#16232E');
-  drawField('COUNTRY & PLACE · الدولة والمنطقة', `${cData.country} · ${cData.place}`, 108, 842, '#16232E');
+  drawField('COUNTRY & PLACE · الدولة والمنطقة', `${cData.country} · ${cData.place}`, 108, 836, '#16232E');
+  if (cData.guardian) {
+    drawField('GUARDIAN · ولي الأمر', cData.guardian, 108, 874, '#5A6B7A');
+  }
 
   // Right side QR Box
   drawRoundedRect(ctx, W - 280, 676, 172, 172, 16);
@@ -3899,6 +4317,7 @@ function showMemberCard(m, regFallback) {
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('qid'))}</span><b dir="ltr">${esc(cData.qid)}</b></div>
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('country'))} / ${esc(t('place'))}</span><b>${esc(cData.country)} · ${esc(cData.place)}</b></div>
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('program'))}</span><b>${esc(cData.category)}</b></div>
+            ${cData.guardian ? `<div style="grid-column:1/-1"><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('guardian'))} / ${esc(t('guardianPhone'))}</span><b>${esc(cData.guardian)}</b></div>` : ''}
           </div>
 
           <div style="margin-top:12px;padding:8px 12px;background:${cData.isExpired ? 'var(--red-bg)' : 'var(--green-bg)'};color:${cData.isExpired ? 'var(--red)' : 'var(--green)'};border-radius:10px;font-size:12.5px;font-weight:700;text-align:center">
@@ -4149,16 +4568,19 @@ function editFacilityModal(fid) {
 }
 
 async function confirmBookingRecord(bid) {
-  const b = (S.bookings || []).find(x => x.id === bid);
+  const b = (S.bookings || []).find(x => x.id === bid || x.ref === bid);
   if (!b) return;
-  if (sb) {
-    await sb.from('facility_bookings').update({ status: 'confirmed' }).eq('id', bid).catch(() => {});
-  }
   b.status = 'confirmed';
   save();
   render();
   toast(t('confirmed') + ' · ' + b.ref);
   setTimeout(() => showBookingPass(b), 70);
+  if (sb && b.id) {
+    try {
+      const { error } = await sb.from('facility_bookings').update({ status: 'confirmed' }).eq('id', b.id);
+      if (error) console.warn('Supabase booking confirm note:', error.message);
+    } catch (_) {}
+  }
 }
 
 async function cancelBookingRecord(bid) {
@@ -4674,8 +5096,17 @@ function viewSettings() {
         <div style="border-top:1px solid var(--line-2);padding-top:14px">
           <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-2)">${esc(t('dataStoredHint'))}</p>
           ${storageOK ? '' : `<div class="chip r" style="margin-bottom:10px">Storage unavailable — data will be lost on reload</div>`}
+          <div style="background:var(--blue-3);border:1px solid rgba(27,127,184,.25);border-radius:12px;padding:12px 13px;margin-bottom:12px">
+            <div style="font-weight:750;font-size:13.5px;color:var(--blue-d);margin-bottom:3px">📦 ${esc(t('fullDocBackup'))}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:10px">${esc(t('fullDocBackupDesc'))}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn sm primary" id="btnFullDocPack">${svg('download')}${esc(t('downloadFullDocPack'))}</button>
+              <button type="button" class="btn sm ok" id="btnFullExcelPack">${svg('download')}${esc(t('downloadFullExcelPack'))}</button>
+            </div>
+            ${S.settings.lastBackupDate ? `<div style="font-size:11.5px;color:var(--green);margin-top:7px;font-weight:650">✓ ${esc(t('backupLastSaved'))}: ${esc(fmtDate(S.settings.lastBackupDate))}</div>` : ''}
+          </div>
           <div style="display:flex;gap:9px;flex-wrap:wrap">
-            <button class="btn primary" id="btnBackup">${svg('download')}${esc(t('backup'))}</button>
+            <button class="btn primary" id="btnBackup">${svg('download')}${esc(t('backup'))} (.json)</button>
             <button class="btn" id="btnRestore">${svg('upload')}${esc(t('restore'))}</button>
           </div>
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--text-2)">
@@ -4729,7 +5160,37 @@ function openModal(cfg) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ------------------------------- admin gate ------------------------------ */
+let failedLoginCount = 0;
+let loginLockUntil = 0;
+let idleTimer = null;
+const IDLE_LIMIT_MS = 20 * 60 * 1000; // 20 minutes auto-lock
+
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (!admin) return;
+  idleTimer = setTimeout(() => {
+    if (admin) {
+      if (sb) { try { sb.auth.signOut(); } catch (_) {} }
+      stopRealtime();
+      admin = false;
+      adminUser = null;
+      page = 'home';
+      render();
+      toast(t('sessionLocked'));
+    }
+  }, IDLE_LIMIT_MS);
+}
+
+['pointerdown', 'keydown', 'scroll'].forEach(ev => {
+  document.addEventListener(ev, () => { if (admin) resetIdleTimer(); }, { passive: true });
+});
+
 function askPin() {
+  if (Date.now() < loginLockUntil) {
+    const secs = Math.ceil((loginLockUntil - Date.now()) / 1000);
+    toast(`${t('tooManyAttempts')} (${secs}s)`);
+    return;
+  }
   openModal({
     narrow: true, title: t('adminLoginTitle'), saveLabel: t('signIn'),
     body: `<p style="margin:0 0 14px;color:var(--text-2);font-size:13.5px">${esc(t('adminLoginHint'))}</p>
@@ -4760,14 +5221,24 @@ function askPin() {
       sb.auth.signInWithPassword({ email, password }).then(({ data, error }) => {
         if (error || !data || !data.user) {
           if (btn) { btn.disabled = false; btn.textContent = t('signIn'); }
-          toast(t('loginFailed'));
+          failedLoginCount++;
+          if (failedLoginCount >= 5) {
+            loginLockUntil = Date.now() + 30000;
+            failedLoginCount = 0;
+            toast(t('tooManyAttempts'));
+          } else {
+            toast(t('loginFailed'));
+          }
           return;
         }
+        failedLoginCount = 0;
+        loginLockUntil = 0;
         admin = true;
         adminUser = data.user;
         page = 'dash';
         closeModal();
         render();
+        resetIdleTimer();
         syncRegistrations(false);
         subscribeRegistrations();
         syncFacilityBookings(false);
@@ -4947,7 +5418,139 @@ function showQrModal(target) {
 }
 
 /* ------------------------------ backup / demo ---------------------------- */
-function doBackup() { download('sayc-backup-' + todayISO() + '.json', JSON.stringify(S, null, 2), 'application/json'); toast(t('saved')); }
+function doBackup() {
+  S.settings.lastBackupDate = todayISO();
+  save();
+  download('SAYC-Full-Backup-' + todayISO() + '.json', JSON.stringify(S, null, 2), 'application/json');
+  toast(t('saved'));
+  if (page === 'settings') render();
+}
+
+function downloadFullAnnualExcel() {
+  const yr = new Date().getFullYear();
+  const rows = [
+    [S.settings.centerName + ' — ANNUAL DOCUMENTATION ARCHIVE (' + yr + ')'],
+    ['Generated On', todayISO(), 'Total Members', S.members.length, 'Total Rentals', (S.bookings || []).length, 'Total Programs', S.programs.length],
+    [],
+    ['=== SECTION 1: REGISTERED MEMBERS & 1-YEAR CARDS ==='],
+    ['Registration No.', 'Full Name', 'Arabic Name', 'Qatar ID (QID)', 'Country', 'Place', 'Mobile', 'Guardian', 'Guardian Mobile', 'Programs', 'Issue Date', 'Valid Until (1 Year)', 'Card Status'],
+    ...S.members.map(m => {
+      const v = memberValidity(m);
+      return [
+        m.code || '', m.name || '', m.nameAr || '', m.qid || '', m.country || '', m.place || '',
+        m.phone || '', m.guardian || '', m.guardianPhone || '',
+        (m.programs || []).map(pid => (progById(pid) || {}).name).filter(Boolean).join(' | ') || 'Club Membership',
+        m.joined || '', v.expiry || '', t(v.labelKey)
+      ];
+    }),
+    [],
+    ['=== SECTION 2: COURT & FACILITY RENTALS ==='],
+    ['Booking Ref', 'Facility', 'Date', 'Start Time', 'End Time', 'Hours', 'Rate (QAR)', 'Total (QAR)', 'Client Name', 'Qatar ID (QID)', 'Country', 'Mobile', 'Team', 'Status'],
+    ...(S.bookings || []).map(b => [
+      b.ref || '', b.facilityName || '', b.date || '', b.startTime || '', b.endTime || '',
+      b.hours || 1, b.rate || 0, b.totalQar || 0, b.name || '', b.qid || '', b.country || '', b.phone || '', b.team || '', t(b.status || 'pending')
+    ]),
+    [],
+    ['=== SECTION 3: PROGRAMS & ACTIVITIES ==='],
+    ['Program Name', 'Arabic Name', 'Category', 'Venue', 'Age Group', 'Coach', 'Capacity', 'Enrolled Count', 'Scheduled Sessions', 'Status'],
+    ...S.programs.map(p => [
+      p.name || '', p.nameAr || '', catName(p.cat), p.venue || '', p.ageGroup || '',
+      p.coach || '', p.capacity || '', enrolledIn(p.id).length, upcomingSessions(p.id).length, p.active === false ? 'Inactive' : 'Active'
+    ]),
+    [],
+    ['=== SECTION 4: REGISTRATION REQUESTS LOG ==='],
+    ['Submitted Date', 'Type', 'Program', 'Name', 'Qatar ID (QID)', 'Country', 'Place', 'Mobile', 'Status'],
+    ...S.registrations.map(r => [
+      r.created || '', r.type || 'membership', r.programName || 'Club Membership', r.name || '',
+      r.qid || '', r.country || '', r.place || '', r.phone || '', t(r.status || 'pending')
+    ])
+  ];
+  S.settings.lastBackupDate = todayISO();
+  save();
+  download(`SAYC-1Year-Full-Documentation-${todayISO()}.csv`, csv(rows), 'text/csv');
+  toast(t('saved'));
+  if (page === 'settings') render();
+}
+
+function downloadFullDocumentationPackage() {
+  const td = todayISO();
+  const yr = new Date().getFullYear();
+  const confRevenue = (S.bookings || []).filter(b => b.status === 'confirmed').reduce((s, b) => s + (Number(b.totalQar) || 0), 0);
+
+  const memberRows = S.members.map((m, idx) => {
+    const v = memberValidity(m);
+    const progs = (m.programs || []).map(pid => (progById(pid) || {}).name).filter(Boolean).join(', ') || 'Club Membership';
+    return `<tr>
+      <td>${idx + 1}</td><td><b>${esc(m.code || '')}</b></td><td>${esc(m.name)}</td><td>${esc(m.qid || '—')}</td>
+      <td>${esc(m.country || '')} · ${esc(m.place || '')}</td><td>${esc(m.phone || '')}</td>
+      <td>${esc([m.guardian, m.guardianPhone].filter(Boolean).join(' · ') || '—')}</td>
+      <td>${esc(progs)}</td><td>${esc(fmtDate(m.joined))}</td><td>${esc(fmtDate(v.expiry))}</td><td>${esc(t(v.labelKey))}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="11">No members recorded</td></tr>';
+
+  const rentalRows = (S.bookings || []).map((b, idx) => `<tr>
+    <td>${idx + 1}</td><td><b>${esc(b.ref)}</b></td><td>${esc(b.facilityName)}</td><td>${esc(fmtDate(b.date))}</td>
+    <td>${esc(fmtTime(b.startTime))} – ${esc(fmtTime(b.endTime))} (${b.hours}h)</td><td><b>${b.totalQar} QAR</b></td>
+    <td>${esc(b.name)}</td><td>${esc(b.qid)}</td><td>${esc(b.phone)}</td><td>${esc(t(b.status))}</td>
+  </tr>`).join('') || '<tr><td colspan="10">No facility bookings recorded</td></tr>';
+
+  const progRows = S.programs.map((p, idx) => `<tr>
+    <td>${idx + 1}</td><td><b>${esc(p.name)}</b></td><td>${esc(catName(p.cat))}</td><td>${esc(p.venue || '—')}</td>
+    <td>${esc(p.ageGroup || '10 – 39')}</td><td>${enrolledIn(p.id).length} / ${esc(p.capacity || '—')}</td>
+    <td>${p.active === false ? 'Inactive' : 'Active'}</td>
+  </tr>`).join('');
+
+  const archiveHtml = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SAYC 1-Year Full Documentation Archive (${td})</title>
+<style>
+  body{font-family:"Segoe UI",Tahoma,sans-serif;color:#16232E;margin:28px;line-height:1.45}
+  .head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1B7FB8;padding-bottom:14px;margin-bottom:20px}
+  .head img{width:68px;height:68px;object-fit:contain;border-radius:14px}
+  h1{margin:0;font-size:21px;color:#0D4F76}
+  h2{margin:26px 0 10px;font-size:16px;color:#1B7FB8;border-bottom:1px solid #DCE6EE;padding-bottom:5px}
+  .kpis{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .kpi{background:#F4F6F9;border:1px solid #DCE6EE;border-radius:10px;padding:10px 16px;min-width:140px}
+  .kpi b{display:block;font-size:20px;color:#0D4F76}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+  th{background:#1B7FB8;color:#fff;text-align:left;padding:7px 8px;border:1px solid #166B9C}
+  td{padding:6px 8px;border:1px solid #DCE6EE;vertical-align:top}
+  tr:nth-child(even) td{background:#FAFBFC}
+  @media print{body{margin:10mm}@page{size:A4 landscape;margin:10mm}}
+</style></head><body>
+  <div class="head">
+    <img src="${LOGO}" alt="SAYC">
+    <div>
+      <h1>${esc(S.settings.centerName)} — 1-Year Official Documentation Archive</h1>
+      <div>مركز شباب سميسمة والظعاين · Ministry of Sports and Youth, State of Qatar</div>
+      <div style="font-size:12px;color:#5A6B7A;margin-top:3px">Archive Date: <b>${esc(td)}</b> · Fiscal/Program Year: <b>${yr}</b></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>Registered Members</span><b>${S.members.length}</b></div>
+    <div class="kpi"><span>Facility Bookings</span><b>${(S.bookings || []).length}</b></div>
+    <div class="kpi"><span>Confirmed Revenue</span><b>${confRevenue} QAR</b></div>
+    <div class="kpi"><span>Active Programs</span><b>${activePrograms().length}</b></div>
+  </div>
+  <h2>1. Registered Members &amp; 1-Year Validity Roster (${S.members.length})</h2>
+  <table><thead><tr><th>#</th><th>Reg. ID</th><th>Full Name</th><th>Qatar ID</th><th>Country / Place</th><th>Mobile</th><th>Guardian</th><th>Programs</th><th>Issued</th><th>Valid Until</th><th>Status</th></tr></thead><tbody>${memberRows}</tbody></table>
+  <h2>2. Court &amp; Facility Rental Bookings (${(S.bookings || []).length})</h2>
+  <table><thead><tr><th>#</th><th>Ref</th><th>Facility</th><th>Date</th><th>Slot</th><th>Fee</th><th>Client Name</th><th>Qatar ID</th><th>Mobile</th><th>Status</th></tr></thead><tbody>${rentalRows}</tbody></table>
+  <h2>3. Youth Center Programs (${S.programs.length})</h2>
+  <table><thead><tr><th>#</th><th>Program</th><th>Field</th><th>Venue</th><th>Ages</th><th>Enrolled</th><th>Status</th></tr></thead><tbody>${progRows}</tbody></table>
+  <div style="margin-top:28px;font-size:12px;color:#5A6B7A;display:flex;justify-content:space-between">
+    <span>Activities Supervisor / IT Admin Signature: ________________________</span>
+    <span>Center Manager Approval: ________________________</span>
+  </div>
+  <script id="sayc-raw-backup" type="application/json">${JSON.stringify(S).replace(/</g, '\u003c')}<\/script>
+</body></html>`;
+
+  S.settings.lastBackupDate = td;
+  save();
+  download(`SAYC-1Year-Documentation-Archive-${td}.html`, archiveHtml, 'text/html');
+  setTimeout(() => downloadFullAnnualExcel(), 350);
+  toast(t('saved'));
+  if (page === 'settings') render();
+}
 function doRestore() {
   const inp = document.createElement('input');
   inp.type = 'file'; inp.accept = 'application/json,.json';
@@ -5198,6 +5801,8 @@ function wireView() {
   bind('#s_minAge', 'change', e => { S.settings.minAge = +e.target.value || 0; save(); render(); });
   bind('#s_maxAge', 'change', e => { S.settings.maxAge = +e.target.value || 99; save(); render(); });
 
+  bind('#btnFullDocPack', 'click', downloadFullDocumentationPackage);
+  bind('#btnFullExcelPack', 'click', downloadFullAnnualExcel);
   bind('#btnBackup', 'click', doBackup);
   bind('#btnRestore', 'click', doRestore);
   bind('#btnDemo', 'click', loadDemoMembers);
