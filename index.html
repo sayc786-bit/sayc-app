@@ -975,7 +975,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -984,7 +984,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -5603,7 +5603,8 @@ function viewSettings() {
             <span><b>${S.registrations.length}</b> ${esc(t('requests'))}</span>
           </div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
-            <button class="btn" id="btnDemo">${esc(t('demoData'))}</button>
+            <button class="btn" id="btnDemo">${bl('demoData')}</button>
+            <button class="btn danger" id="btnDemoRemove">${svg('trash')}${bl('demoRemove')}</button>
             <button class="btn" id="btnResetProg">${esc(t('resetPrograms'))}</button>
           </div>
         </div>
@@ -6176,8 +6177,14 @@ function exportCurrentCsv() {
   } else { toast(t('noData')); return; }
   toast(t('saved'));
 }
+// Demo rows are only ADDED next to the real data, and every one has an id starting with "demo-",
+// so "Remove demo data" can take out exactly those rows and nothing else.
+const demoId = () => 'demo-' + uid();
+const isDemo = x => String((x && x.id) || '').startsWith('demo-');
 function loadDemoMembers() {
-  if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
+  if ((S.members || []).some(isDemo)) { toast(I18N.ar.demoAlready + ' · ' + I18N.en.demoAlready); return; }
+  if (!confirm(I18N.ar.demoAddAsk + '\n' + I18N.en.demoAddAsk)) return;
+  const firstNo = parseInt(String(nextMemberCode()).replace(/\D/g, ''), 10) || 1;
   const names = [
     ['Ahmed Al-Kuwari', 'أحمد الكواري', 16], ['Mohammed Al-Sulaiti', 'محمد السليطي', 19],
     ['Khalid Al-Marri', 'خالد المري', 15], ['Youssef Al-Naimi', 'يوسف النعيمي', 16],
@@ -6188,8 +6195,8 @@ function loadDemoMembers() {
     ['Jassim Al-Mohannadi', 'جاسم المهندي', 17], ['Ali Al-Sada', 'علي السادة', 19],
   ];
   const yr = new Date().getFullYear();
-  S.members = names.map((n, i) => ({
-    id: uid(), code: 'SAYC-' + String(i + 1).padStart(4, '0'),
+  const demo = names.map((n, i) => ({
+    id: demoId(), code: 'SAYC-' + String(firstNo + i).padStart(4, '0'),
     name: n[0], nameAr: n[1],
     status: i === 4 ? 'inactive' : 'active',
     gender: /Fatima|Noora|Maryam/.test(n[0]) ? 'female' : 'male',
@@ -6201,16 +6208,17 @@ function loadDemoMembers() {
     programs: Array.from(new Set([i, i * 3 + 1, i * 5 + 2].slice(0, 1 + (i % 3))
       .map(x => S.programs[x % S.programs.length].id)))
   }));
-  S.seq.member = names.length + 1;
-  S.sessions = [];
+  S.members = (S.members || []).concat(demo);
+  S.seq.member = firstNo + names.length;
+  S.sessions = S.sessions || [];
   const slot = ['16:00', '17:00', '17:30', '19:00'];
   S.programs.slice(0, 6).forEach((p, k) => {
-    const mem = enrolledIn(p.id);
+    const mem = demo.filter(m => m.programs.includes(p.id));
     // past sessions, attendance already taken
     for (let w = 1; w <= 2; w++) {
       if (!mem.length) break;
       S.sessions.push({
-        id: uid(), programId: p.id,
+        id: demoId(), programId: p.id,
         date: new Date(Date.now() - (w * 7 + k) * 864e5).toISOString().slice(0, 10),
         from: slot[k % 4], to: slot[(k + 2) % 4] > slot[k % 4] ? slot[(k + 2) % 4] : '20:00',
         venue: '', note: '',
@@ -6219,32 +6227,37 @@ function loadDemoMembers() {
     }
     // one past session still waiting for attendance
     if (k === 0 && mem.length) {
-      S.sessions.push({ id: uid(), programId: p.id,
+      S.sessions.push({ id: demoId(), programId: p.id,
         date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10),
         from: '17:30', to: '19:00', venue: '', note: '', records: {} });
     }
     // upcoming sessions
     for (let w = 0; w < 2; w++) {
-      S.sessions.push({ id: uid(), programId: p.id,
+      S.sessions.push({ id: demoId(), programId: p.id,
         date: new Date(Date.now() + (2 + k + w * 7) * 864e5).toISOString().slice(0, 10),
         from: slot[k % 4], to: '20:00', venue: '', note: '', records: {} });
     }
   });
   S.announcements = [
-    { id: uid(), title: 'Center closed on public holiday', titleAr: 'المركز مغلق في العطلة الرسمية',
+    { id: demoId(), title: 'Center closed on public holiday', titleAr: 'المركز مغلق في العطلة الرسمية',
       body: 'All sessions are cancelled that day. Normal schedule resumes the next day.',
       bodyAr: 'تُلغى جميع الحصص في ذلك اليوم ويُستأنف الجدول في اليوم التالي.',
       date: todayISO(), pinned: true }
-  ];
-  S.registrations = [
-    { id: uid(), programId: (S.programs[0] || {}).id, name: 'Faisal Al-Kaabi', nameAr: 'فيصل الكعبي',
-      phone: '+974 5533 8842', email: '', dob: (yr - 15) + '-04-12', gender: 'male', guardian: 'Al-Kaabi · +974 5533 1100',
-      note: 'Played for school team', created: todayISO(), status: 'pending' },
-    { id: uid(), programId: (S.programs[3] || {}).id, name: 'Sara Al-Mohammed', nameAr: 'سارة المحمد',
-      phone: '+974 6644 2210', email: '', dob: (yr - 11) + '-09-30', gender: 'female', guardian: 'Umm Sara · +974 6644 0099',
-      note: '', created: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), status: 'pending' },
-  ];
+  ].concat(S.announcements || []);
   save(); render(); toast(t('saved'));
+}
+function removeDemoData() {
+  const n = (S.members || []).filter(isDemo).length;
+  if (!n && !(S.sessions || []).some(isDemo) && !(S.announcements || []).some(isDemo)) { toast(I18N.ar.demoNone + ' · ' + I18N.en.demoNone); return; }
+  if (!confirm(I18N.ar.demoRemoveAsk + '\n' + I18N.en.demoRemoveAsk)) return;
+  S.members = (S.members || []).filter(m => !isDemo(m));
+  S.sessions = (S.sessions || []).filter(x => !isDemo(x));
+  // demo members marked in a real session
+  S.sessions.forEach(x => Object.keys(x.records || {}).forEach(id => { if (String(id).startsWith('demo-')) delete x.records[id]; }));
+  S.announcements = (S.announcements || []).filter(a => !isDemo(a));
+  S.registrations = (S.registrations || []).filter(r => !isDemo(r));
+  save(); render();
+  toast(I18N.ar.demoRemoved + ' · ' + I18N.en.demoRemoved);
 }
 
 /* --------------------------------- render -------------------------------- */
@@ -6345,6 +6358,7 @@ function wireView() {
   bind('#btnBackup', 'click', doBackup);
   bind('#btnRestore', 'click', doRestore);
   bind('#btnDemo', 'click', loadDemoMembers);
+  bind('#btnDemoRemove', 'click', removeDemoData);
   const setFac = (id, key, value) => { const f = (S.facilities || []).find(x => x.id === id); if (!f) return; f[key] = value; save(); toast(t('saved')); render(); };
   $$('[data-fstatus]').forEach(el => el.addEventListener('change', e => setFac(el.dataset.fstatus, 'status', e.target.value)));
   $$('[data-frate]').forEach(el => el.addEventListener('change', e => setFac(el.dataset.frate, 'rate', Number(e.target.value) || 0)));
