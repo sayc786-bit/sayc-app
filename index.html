@@ -380,6 +380,8 @@ const ph = (en, ar) => esc(isAr() ? ar : en);
 const bl = k => `<bdi>${esc(I18N.ar[k] || k)}</bdi> · <bdi>${esc(I18N.en[k] || k)}</bdi>`;
 // Arabic name first wherever a person is shown; English only when there is no Arabic name
 const mName = m => (m && (m.nameAr || m.name)) || '';
+/* phone numbers and QIDs stay left-to-right inside Arabic text */
+const ltr = v => `<bdi dir="ltr">${esc(v || '')}</bdi>`;
 const mSub = m => (m && m.nameAr && m.name && m.name !== m.nameAr) ? m.name : '';
 const money = n => n + (isAr() ? ' ر.ق' : ' QAR');
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -975,7 +977,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', upcomingChip: 'Upcoming', addToMembers: 'Add to members', notOnline: 'Online data is not loaded yet. Check the internet and try again.', delReqAndMember: 'Delete this request AND the member:', autoSaved: 'Changes are saved automatically', savedHereOnly: 'Saved on this device only. It could not be sent online.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -984,7 +986,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', upcomingChip: 'قادمة', addToMembers: 'إضافة إلى الأعضاء', notOnline: 'لم يتم تحميل البيانات من الإنترنت بعد. تحقق من الاتصال وحاول مرة أخرى.', delReqAndMember: 'حذف هذا الطلب وحذف العضو أيضاً:', autoSaved: 'تُحفظ التغييرات تلقائياً', savedHereOnly: 'تم الحفظ على هذا الجهاز فقط، ولم يُرسل إلى الإنترنت.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1246,7 +1248,7 @@ async function syncRegistrations(showToastMsg) {
       const sorted = res.data.slice().sort((a, b) =>
         String(b.created_at || b.created || '').localeCompare(String(a.created_at || a.created || ''))
       );
-      S.registrations = sorted.map(r => {
+      S.registrations = (S.demoRegs || []).concat(sorted.map(r => {
         const meta = parseRegMeta(r);
         return {
           id: r.id,
@@ -1270,7 +1272,7 @@ async function syncRegistrations(showToastMsg) {
           created: (r.created_at || r.created || todayISO()).slice(0, 10),
           status: r.status || 'pending'
         };
-      });
+      }));
       save();
       render();
       if (showToastMsg) toast(t('synced'));
@@ -2309,7 +2311,7 @@ function sessionRow(s, opts) {
     ${p ? progIcon(p, 36) : ''}
     <div class="tm">${esc(w.date)}${w.time ? '<br>' + esc(w.time) : ''}</div>
     <div class="sp">${p ? esc(pName(p)) : '—'}${s.note ? `<span style="font-weight:400;color:var(--text-3)"> · ${esc(s.note)}</span>` : ''}</div>
-    ${opts && opts.att ? `<span class="chip ${isMarked(s) ? 'g' : 'n'}">${isMarked(s) ? st.present + '/' + st.total : esc(t('notMarked'))}</span>` : ''}
+    ${opts && opts.att ? `<span class="chip ${isMarked(s) ? 'g' : 'n'}">${isMarked(s) ? st.present + '/' + st.total : esc(s.date > todayISO() ? t('upcomingChip') : t('notMarked'))}</span>` : ''}
     <div class="vn">${esc(vName(s.venue || (p ? p.venue : '')))}</div></div>`;
 }
 
@@ -2537,7 +2539,7 @@ function viewAbout() {
     <div class="card-b" style="border-top:1px solid var(--line-2)">
       <h3 style="font-size:14px;color:var(--text-2);margin-bottom:6px">${esc(t('contact'))}</h3>
       ${row('pin', t('address'), s.address)}
-      ${row('user', t('phone'), s.phone || '—')}
+      ${row('user', t('phone'), s.phone ? ltr(s.phone) : '—')}
       ${row('inbox', t('email'), s.email || '—')}
       ${admin && !s.phone && !s.email ? `<div style="color:var(--text-3);font-size:13.5px;padding-top:8px">${esc(t('noDataSub'))}</div>` : ''}
     </div>
@@ -3259,7 +3261,7 @@ function viewDash() {
           return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2);cursor:pointer" data-sopen="${x.id}">
             ${p ? progIcon(p, 32) : ''}<div style="flex:1;min-width:0">
               <div style="font-weight:600">${p ? esc(pName(p)) : '—'}</div>
-              <div style="font-size:12px;color:var(--text-3)">${esc(x.venue || (p ? p.venue : '') || '')}</div></div>
+              <div style="font-size:12px;color:var(--text-3)">${esc(vName(x.venue || (p ? p.venue : '')))}</div></div>
             <div style="text-align:end;white-space:nowrap"><div style="font-size:12.5px;font-weight:650">${esc(w.date)}</div>
               <div dir="${isAr() ? 'rtl' : 'ltr'}" style="font-size:12px;color:var(--blue)">${esc(w.time)}</div></div></div>`;
         }).join('') : `<div style="color:var(--text-3);font-size:13.5px">${esc(t('noUpcoming'))}</div>`}
@@ -3304,8 +3306,8 @@ function viewAdminPrograms() {
         <div style="display:flex;gap:12px;align-items:center">
           ${progIcon(p, 46)}
           <div style="min-width:0;flex:1">
-            <h3 style="font-size:15.5px">${esc(p.name)}</h3>
-            <div dir="rtl" style="font-size:12.5px;color:var(--text-2)">${esc(p.nameAr || '')}</div>
+            <h3 style="font-size:15.5px"><bdi>${esc(pName(p))}</bdi></h3>
+            <div style="font-size:12.5px;color:var(--text-2)"><bdi>${esc(isAr() ? (p.nameAr ? p.name : '') : (p.nameAr || ''))}</bdi></div>
           </div>
           ${p.active === false ? `<span class="chip n">${esc(t('inactive'))}</span>` : ''}
         </div>
@@ -3331,7 +3333,7 @@ const EMOJIS = ['⚽','🏹','🏐','🏊','🏋️','🏀','🛠️','🏓','�
 
 function programForm(id) {
   const p = id === 'new'
-    ? { name: '', nameAr: '', icon: '⚽', color: '#1B7FB8', cat: 'sport', venue: '', ageGroup: ageRange(), capacity: 20, coach: '', coachPhone: '', desc: '', active: true }
+    ? { name: '', nameAr: '', icon: '🏅', color: '#1B7FB8', cat: 'sports', venue: '', ageGroup: ageRange(), capacity: 20, coach: '', coachPhone: '', desc: '', active: true }
     : Object.assign({}, progById(id));
   openModal({
     wide: true,
@@ -3648,7 +3650,7 @@ function viewMembers() {
       ${avatar(mName(m), m.photo)}<div class="mmain">
         <div class="mtitle">${esc(mName(m))}</div>
         <div class="msub">${esc(m.code || '')}${mAge !== null ? ' · ' + mAge + ' ' + esc(t('years')) : ''}${m.country ? ' · ' + esc(m.country) : ''}</div>
-        <div class="msub">${m.qid ? 'QID ' + esc(m.qid) + ' · ' : ''}${esc(m.phone || '')}</div>
+        <div class="msub">${m.qid ? 'QID ' + ltr(m.qid) + ' · ' : ''}${ltr(m.phone)}</div>
         <div class="mtags">${memberProgChips(m) || `<span class="chip b">🏅 ${esc(t('clubMembership'))}</span>`}
           <span class="chip ${(m.status || 'active') === 'inactive' ? 'n' : v.tone}">${(m.status || 'active') === 'inactive' ? esc(t('inactive')) : esc(t(v.labelKey))} · ${esc(fmtDate(v.expiry))}</span></div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
@@ -3672,7 +3674,7 @@ function viewMembers() {
       <td><input type="checkbox" data-msel="${m.id}" ${isChecked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--blue);cursor:pointer"></td>
       <td><div style="display:flex;align-items:center;gap:10px">${avatar(mName(m), m.photo)}
         <div><div style="font-weight:600">${esc(mName(m))}</div>
-        <div style="font-size:12px;color:var(--text-3)">${esc(m.phone || mSub(m))}</div></div></div></td>
+        <div style="font-size:12px;color:var(--text-3)">${m.phone ? ltr(m.phone) : esc(mSub(m))}</div></div></div></td>
       <td style="color:var(--blue);font-weight:650;font-variant-numeric:tabular-nums">${esc(m.code || '—')}</td>
       <td style="direction:ltr;font-variant-numeric:tabular-nums;color:var(--text-2)">${esc(m.qid || '—')}</td>
       <td class="num">${mAge !== null ? mAge : '—'}</td>
@@ -3729,7 +3731,7 @@ function printSelectedMembers() {
     const mAge = age(m.dob);
     const isInactive = (m.status || 'active') === 'inactive';
     const statusText = isInactive ? t('inactive') : t(v.labelKey);
-    const progs = (m.programs || []).map(pid => (progById(pid) || {}).name).filter(Boolean).join(', ') || 'Club Membership';
+    const progs = (m.programs || []).map(progById).filter(Boolean).map(p => p.nameAr || p.name).join('، ') || 'عضوية النادي';
     return `<tr>
       <td style="text-align:center;font-weight:700">${idx + 1}</td>
       <td style="font-weight:700;color:#1B7FB8;white-space:nowrap">${esc(m.code || '—')}</td>
@@ -3737,7 +3739,7 @@ function printSelectedMembers() {
       <td dir="ltr" style="white-space:nowrap">${esc(m.qid || '—')}</td>
       <td style="text-align:center">${mAge !== null ? mAge : '—'}</td>
       <td>${esc(m.country || '—')}${m.place ? ` · ${esc(m.place)}` : ''}</td>
-      <td dir="ltr" style="white-space:nowrap">${esc(m.phone || '—')}</td>
+      <td style="white-space:nowrap">${ltr(m.phone || '—')}</td>
       <td>${esc(progs)}</td>
       <td style="white-space:nowrap"><b>${esc(statusText)}</b><div style="font-size:10.5px;color:#5A6B7A">${esc(fmtDate(v.expiry))}</div></td>
     </tr>`;
@@ -4119,8 +4121,8 @@ function viewAdminSchedule() {
       return `<div class="mrow">${p ? progIcon(p, 34) : ''}
         <div class="mmain"><div class="mtitle">${p ? esc(pName(p)) : '—'}</div>
           <div class="msub">${esc(w.date)}<span dir="${isAr() ? 'rtl' : 'ltr'}"> ${esc(w.time)}</span></div>
-          <div class="mtags"><span class="chip ${isMarked(s) ? 'g' : 'n'}">${isMarked(s) ? st.present + '/' + st.total + ' · ' + st.pct + '%' : esc(t('notMarked'))}</span>
-            ${s.venue ? `<span class="chip n">${esc(s.venue)}</span>` : ''}</div></div>
+          <div class="mtags"><span class="chip ${isMarked(s) ? 'g' : 'n'}">${isMarked(s) ? st.present + '/' + st.total + ' · ' + st.pct + '%' : esc(s.date > todayISO() ? t('upcomingChip') : t('notMarked'))}</span>
+            ${s.venue ? `<span class="chip n">${esc(vName(s.venue))}</span>` : ''}</div></div>
         <div style="display:flex;gap:4px">
           <button class="btn sm ghost" data-sedit="${s.id}">${svg('edit')}</button>
           <button class="btn sm ghost danger" data-sdel="${s.id}">${svg('trash')}</button>
@@ -4136,8 +4138,8 @@ function viewAdminSchedule() {
           <div><b>${p ? esc(pName(p)) : '—'}</b>${s.note ? `<div style="font-size:12px;color:var(--text-3)">${esc(s.note)}</div>` : ''}</div></div></td>
         <td style="white-space:nowrap">${esc(w.date)}</td>
         <td dir="${isAr() ? 'rtl' : 'ltr'}" style="white-space:nowrap;color:var(--text-2)">${esc(w.time || '—')}</td>
-        <td style="color:var(--text-2)">${esc(s.venue || (p ? p.venue : '') || '—')}</td>
-        <td>${isMarked(s) ? `<span class="chip g">${st.present}/${st.total}</span>` : `<button class="btn sm accent" data-sedit="${s.id}">${esc(t('takeAttendance'))}</button>`}</td>
+        <td style="color:var(--text-2)">${esc(vName(s.venue || (p ? p.venue : '')) || '—')}</td>
+        <td>${isMarked(s) ? `<span class="chip g">${st.present}/${st.total}</span>` : s.date > todayISO() ? `<span class="chip n">${esc(t('upcomingChip'))}</span>` : `<button class="btn sm accent" data-sedit="${s.id}">${esc(t('takeAttendance'))}</button>`}</td>
         <td>${isMarked(s) ? `<div style="display:flex;align-items:center;gap:8px">
             <div class="bar-track"><div class="bar-fill" style="width:${st.pct}%;background:${st.pct >= 70 ? 'var(--green)' : st.pct >= 40 ? 'var(--orange)' : 'var(--red)'}"></div></div>
             <span style="font-size:12.5px;width:36px;font-variant-numeric:tabular-nums">${st.pct}%</span></div>` : '—'}</td>
@@ -4246,7 +4248,7 @@ function regBadge(r) {
   }
   const p = progById(r.programId);
   if (p) return `<span class="chip" style="background:${tint(p.color, .15)};color:${p.color}">${p.icon || ''} ${esc(pName(p))}</span>`;
-  return r.programName ? `<span class="chip n">${esc(r.programName)}</span>` : '—';
+  return r.programName ? `<span class="chip n">${esc(arProgram({ category: r.programName }))}</span>` : '—';
 }
 function viewRequests() {
   const list = S.registrations.filter(r => reqFilter === 'all' || r.status === reqFilter)
@@ -4265,13 +4267,14 @@ function viewRequests() {
       const label = r.type === 'membership' ? ('🏅 ' + t('clubMembership')) : (p ? pName(p) : (r.programName || '—'));
       return `<div class="mrow">${avatar(mName(r))}
         <div class="mmain"><div class="mtitle">${esc(mName(r))}</div>
-          <div class="msub">${esc(label)} · ${esc(r.phone || '')}</div>
+          <div class="msub">${esc(label)} · ${ltr(r.phone)}</div>
           <div class="msub">${r.qid ? 'QID ' + esc(r.qid) + ' · ' : ''}${esc([r.country, r.place].filter(Boolean).join(', '))}</div>
           <div class="mtags">${chip(r.status)}<span class="chip n">${esc(fmtDate(r.created))}</span></div>
           ${r.status === 'pending' ? `<div style="display:flex;gap:6px;margin-top:8px">
             <button class="btn sm ok" data-approve="${r.id}">${esc(t('approve'))}</button>
             <button class="btn sm danger" data-reject="${r.id}">${esc(t('reject'))}</button></div>`
           : `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            ${r.status === 'approved' && !findMemberForReg(r) ? `<button class="btn sm accent" data-approve="${r.id}">${bl('addToMembers')}</button>` : ''}
             ${r.status === 'approved' ? `<button class="btn sm primary" data-card-reg="${r.id}">${svg('card')}${esc(t('regCard'))}</button>` : ''}
             <button class="btn sm danger" data-rdel="${r.id}">${svg('trash')}${esc(t('del'))}</button></div>`}
         </div></div>`;
@@ -4287,12 +4290,13 @@ function viewRequests() {
         <td>${regBadge(r)}</td>
         <td style="direction:ltr;font-variant-numeric:tabular-nums">${esc(r.qid || '—')}</td>
         <td>${esc([r.place, r.country].filter(Boolean).join(', ') || '—')}</td>
-        <td style="direction:ltr;white-space:nowrap">${esc(r.phone || '—')}</td>
+        <td style="white-space:nowrap">${ltr(r.phone || '—')}</td>
         <td>${chip(r.status)}</td>
         <td><div class="row-actions">
           ${r.status === 'pending' ? `<button class="btn sm ok" data-approve="${r.id}">${svg('check')}${esc(t('approve'))}</button>
             <button class="btn sm danger" data-reject="${r.id}">${esc(t('reject'))}</button>`
-            : `${r.status === 'approved' ? `<button class="btn sm primary" data-card-reg="${r.id}">${svg('card')}${esc(t('regCard'))}</button>` : ''}
+            : `${r.status === 'approved' && !findMemberForReg(r) ? `<button class="btn sm accent" data-approve="${r.id}">${bl('addToMembers')}</button>` : ''}
+               ${r.status === 'approved' ? `<button class="btn sm primary" data-card-reg="${r.id}">${svg('card')}${esc(t('regCard'))}</button>` : ''}
                <button class="btn sm ghost danger" data-rdel="${r.id}" title="${esc(t('del'))}">${svg('trash')}</button>`}
         </div></td></tr>`;
     }).join('')}</tbody></table>`
@@ -4300,6 +4304,9 @@ function viewRequests() {
   </div></div>`;
 }
 
+function keepDemoReg(r) {
+  if (String(r.id).startsWith('demo-')) S.demoRegs = (S.demoRegs || []).map(x => x.id === r.id ? r : x);
+}
 function findMemberForReg(r) {
   return S.members.find(x =>
     (r.memberId && x.id === r.memberId) ||
@@ -4310,14 +4317,20 @@ function findMemberForReg(r) {
 }
 
 async function approveRequest(rid) {
-  const r = S.registrations.find(x => x.id === rid); if (!r) return;
+  let r = S.registrations.find(x => x.id === rid); if (!r) return;
+  // without a first download this device cannot upload the new member, and the next download would drop it
+  if (sb && admin && !syncBase) {
+    await pullData();
+    if (!syncBase) { toast(I18N.ar.notOnline + ' · ' + I18N.en.notOnline); return; }
+    r = S.registrations.find(x => x.id === rid) || r;
+  }
   const issueDate = todayISO();
   const expiryDate = addOneYearISO(issueDate);
 
   let m = findMemberForReg(r);
   if (!m) {
     m = {
-      id: uid(),
+      id: isDemo(r) ? demoId() : uid(),
       code: nextMemberCode(),
       name: r.name,
       nameAr: r.nameAr || '',
@@ -4358,7 +4371,7 @@ async function approveRequest(rid) {
     if (pid && !m.programs.includes(pid)) m.programs.push(pid);
   }
 
-  if (sb) {
+  if (sb && !isDemo(r)) {
     let res = await sb.from('registrations').update({
       status: 'approved',
       member_code: m.code,
@@ -4371,6 +4384,7 @@ async function approveRequest(rid) {
   }
 
   r.status = 'approved';
+  keepDemoReg(r);
   r.memberId = m.id;
   r.memberCode = m.code;
   r.expiresAt = expiryDate;
@@ -4382,11 +4396,12 @@ async function approveRequest(rid) {
 
 async function rejectRequest(rid) {
   const r = S.registrations.find(x => x.id === rid); if (!r) return;
-  if (sb) {
+  if (sb && !isDemo(r)) {
     const { error } = await sb.from('registrations').update({ status: 'rejected' }).eq('id', rid);
     if (error) { toast('Error: ' + error.message); return; }
   }
   r.status = 'rejected';
+  keepDemoReg(r);
   save(); render(); toast(t('rejected'));
 }
 
@@ -4769,7 +4784,7 @@ function showMemberCard(m, regFallback) {
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('code'))}</span><b style="color:var(--blue);font-size:14px">${esc(cData.code)}</b></div>
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('qid'))}</span><b dir="ltr">${esc(cData.qid)}</b></div>
             <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('country'))} / ${esc(t('place'))}</span><b>${esc(cData.country)} · ${esc(cData.place)}</b></div>
-            <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('program'))}</span><b>${esc(cData.category)}</b></div>
+            <div><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('program'))}</span><b>${esc(isAr() ? arProgram(cData) : cData.category)}</b></div>
             ${cData.guardian ? `<div style="grid-column:1/-1"><span style="color:var(--text-3);font-size:11.5px;display:block">${esc(t('guardian'))} / ${esc(t('guardianPhone'))}</span><b>${esc(cData.guardian)}</b></div>` : ''}
           </div>
 
@@ -5461,12 +5476,12 @@ function viewReports() {
         <div class="card-h"><h3>${esc(t('topAttenders'))}</h3></div>
         <div class="card-b" style="padding-top:8px">
           ${d.top.length ? d.top.map(x => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-2)">
-            ${avatar(x.m.name)}<div style="flex:1;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.name)}</div>
+            ${avatar(mName(x.m))}<div style="flex:1;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mName(x.m))}</div>
             <span class="chip ${x.present / x.marks >= 0.8 ? 'g' : 'a'}">${x.present}/${x.marks}</span></div>`).join('')
             : `<div style="color:var(--text-3);font-size:13.5px">${esc(t('noDataRange'))}</div>`}
           ${d.low.length ? `<h4 style="font-size:12.5px;color:var(--orange);margin:14px 0 6px">${esc(t('lowAttenders'))}</h4>
             ${d.low.map(x => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-2)">
-              ${avatar(x.m.name)}<div style="flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.name)}</div>
+              ${avatar(mName(x.m))}<div style="flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mName(x.m))}</div>
               <span class="chip r">${x.present}/${x.marks}</span></div>`).join('')}` : ''}
         </div>
       </div>
@@ -5492,15 +5507,16 @@ function announcementForm(id) {
   openModal({
     title: id === 'new' ? t('addAnnouncement') : t('edit'),
     body: `<div class="fgrid">
-      <div class="field full"><label>${esc(t('announcementTitle'))} *</label><input type="text" id="an_title" value="${esc(a.title || '')}"></div>
-      <div class="field full"><label>${esc(t('announcementTitle'))} · ${esc(t('nameAr'))}</label><input type="text" id="an_titleAr" dir="rtl" value="${esc(a.titleAr || '')}"></div>
-      <div class="field full"><label>${esc(t('announcementBody'))}</label><textarea id="an_body">${esc(a.body || '')}</textarea></div>
-      <div class="field full"><label>${esc(t('announcementBody'))} · ${esc(t('nameAr'))}</label><textarea id="an_bodyAr" dir="rtl">${esc(a.bodyAr || '')}</textarea></div>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field full"><label><bdi>عنوان الإعلان (بالعربية)</bdi> · <bdi>Title (Arabic)</bdi></label><input type="text" id="an_titleAr" dir="rtl" value="${esc(a.titleAr || '')}"></div>
+      <div class="field full"><label><bdi>عنوان الإعلان (بالإنجليزية)</bdi> · <bdi>Title (English)</bdi></label><input type="text" id="an_title" dir="ltr" value="${esc(a.title || '')}"></div>
+      <div class="field full"><label><bdi>نص الإعلان (بالعربية)</bdi> · <bdi>Text (Arabic)</bdi></label><textarea id="an_bodyAr" dir="rtl">${esc(a.bodyAr || '')}</textarea></div>
+      <div class="field full"><label><bdi>نص الإعلان (بالإنجليزية)</bdi> · <bdi>Text (English)</bdi></label><textarea id="an_body" dir="ltr">${esc(a.body || '')}</textarea></div>
       <div class="field"><label>${esc(t('date'))}</label><input type="date" id="an_date" value="${esc(a.date || todayISO())}"></div>
       <div class="field"><label>${esc(t('pinned'))}</label><select id="an_pinned">${selectOpts(['true', 'false'], String(a.pinned !== false), v => v === 'true' ? t('pinned') : t('none'))}</select></div>
     </div>`,
     onSave() {
-      const title = $('#an_title').value.trim();
+      const title = $('#an_title').value.trim() || $('#an_titleAr').value.trim();
       if (!title) { toast(t('required')); return false; }
       const rec = { id: a.id || uid(), title, titleAr: $('#an_titleAr').value.trim(),
         body: $('#an_body').value.trim(), bodyAr: $('#an_bodyAr').value.trim(),
@@ -5522,8 +5538,8 @@ function announcementsCard() {
     <div class="card-b" style="padding-top:8px">
       ${list.length ? list.map(a => `<div style="display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line-2)">
         <div style="flex:1;min-width:0">
-          <div style="font-weight:650">${esc(a.title)} ${a.pinned ? `<span class="chip o">${esc(t('pinned'))}</span>` : ''}</div>
-          ${a.body ? `<div style="font-size:13px;color:var(--text-2)">${esc(a.body)}</div>` : ''}
+          <div style="font-weight:650"><bdi>${esc((isAr() && a.titleAr) || a.title || a.titleAr)}</bdi> ${a.pinned ? `<span class="chip o">${esc(t('pinned'))}</span>` : ''}</div>
+          ${(isAr() && a.bodyAr) || a.body ? `<div dir="auto" style="font-size:13px;color:var(--text-2)">${esc((isAr() && a.bodyAr) || a.body)}</div>` : ''}
           <div style="font-size:12px;color:var(--text-3);margin-top:2px">${esc(fmtDate(a.date))}</div></div>
         <button class="btn sm ghost" data-anedit="${a.id}">${svg('edit')}</button>
         <button class="btn sm ghost" data-andel="${a.id}">${svg('trash')}</button></div>`).join('')
@@ -5534,7 +5550,13 @@ function announcementsCard() {
 /* -------------------------------- settings ------------------------------- */
 function viewSettings() {
   const s = S.settings;
-  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+  return `<div class="card" style="margin-bottom:14px;position:sticky;top:8px;z-index:5">
+    <div class="card-b" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button type="button" class="btn primary" id="btnSaveSettings">${svg('check')}${bl('save')}</button>
+      <span style="font-size:13px;color:var(--text-2)">${bl('autoSaved')}</span>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
     <div class="card">
       <div class="card-h"><h3>${bl('centerName')}</h3></div>
       <div class="card-b" style="display:flex;flex-direction:column;gap:13px">
@@ -6018,10 +6040,10 @@ function downloadFullDocumentationPackage() {
 
   const memberRows = S.members.map((m, idx) => {
     const v = memberValidity(m);
-    const progs = (m.programs || []).map(pid => (progById(pid) || {}).name).filter(Boolean).join(', ') || 'Club Membership';
+    const progs = (m.programs || []).map(progById).filter(Boolean).map(p => p.nameAr || p.name).join('، ') || 'عضوية النادي';
     return `<tr>
       <td>${idx + 1}</td><td><b>${esc(m.code || '')}</b></td><td>${esc(mName(m))}</td><td>${esc(m.qid || '—')}</td>
-      <td>${esc(m.country || '')} · ${esc(m.place || '')}</td><td>${esc(m.phone || '')}</td>
+      <td>${esc(m.country || '')} · ${esc(m.place || '')}</td><td>${ltr(m.phone)}</td>
       <td>${esc([m.guardian, m.guardianPhone].filter(Boolean).join(' · ') || '—')}</td>
       <td>${esc(progs)}</td><td>${esc(fmtDate(m.joined))}</td><td>${esc(fmtDate(v.expiry))}</td><td>${esc(t(v.labelKey))}</td>
     </tr>`;
@@ -6135,7 +6157,7 @@ function exportCurrentCsv() {
     sessionsSorted(false).forEach(s => {
       const p = progById(s.programId) || {};
       const recs = Object.entries(s.records || {});
-      if (!recs.length) { rows.push([p.name || '', s.date, s.from || '', s.to || '', s.venue || p.venue || '', s.note || '', '', '', t('notMarked')]); return; }
+      if (!recs.length) { rows.push([p.name || '', s.date, s.from || '', s.to || '', s.venue || p.venue || '', s.note || '', '', '', t(s.date > todayISO() ? 'upcomingChip' : 'notMarked')]); return; }
       recs.forEach(([mid, st]) => {
         const m = memberById(mid) || {};
         rows.push([p.name || '', s.date, s.from || '', s.to || '', s.venue || p.venue || '', s.note || '', m.code || '', m.name || '', t(st)]);
@@ -6238,10 +6260,19 @@ function loadDemoMembers() {
         from: slot[k % 4], to: '20:00', venue: '', note: '', records: {} });
     }
   });
+  const asks = [['Demo Request One', 'طلب تجريبي أول', 17, 0], ['Demo Request Two', 'طلب تجريبي ثان', 19, 1], ['Demo Request Three', 'طلب تجريبي ثالث', 22, 2]];
+  S.demoRegs = asks.filter(x => S.programs.length).map((x, i) => {
+    const p = S.programs[x[3] % S.programs.length];
+    return { id: demoId(), type: 'program', programId: p.id, programName: p.name, name: x[0], nameAr: x[1],
+      qid: '2000000000' + (i + 1), country: 'Qatar', place: 'Semaisma', phone: '+974 5000 000' + (i + 1), email: '',
+      dob: (yr - x[2]) + '-03-1' + i, gender: 'male', guardian: '', note: '', photo: '', memberCode: '', expiresAt: '',
+      created: todayISO(), status: 'pending' };
+  });
+  S.registrations = S.demoRegs.concat(S.registrations || []);
   S.announcements = [
-    { id: demoId(), title: 'Center closed on public holiday', titleAr: 'المركز مغلق في العطلة الرسمية',
-      body: 'All sessions are cancelled that day. Normal schedule resumes the next day.',
-      bodyAr: 'تُلغى جميع الحصص في ذلك اليوم ويُستأنف الجدول في اليوم التالي.',
+    { id: demoId(), title: 'Welcome to the new season', titleAr: 'أهلاً بكم في الموسم الجديد',
+      body: 'Registration is open. Choose your program and send your request.',
+      bodyAr: 'التسجيل مفتوح. اختر برنامجك وأرسل طلبك.',
       date: todayISO(), pinned: true }
   ].concat(S.announcements || []);
   save(); render(); toast(t('saved'));
@@ -6256,6 +6287,7 @@ function removeDemoData() {
   S.sessions.forEach(x => Object.keys(x.records || {}).forEach(id => { if (String(id).startsWith('demo-')) delete x.records[id]; }));
   S.announcements = (S.announcements || []).filter(a => !isDemo(a));
   S.registrations = (S.registrations || []).filter(r => !isDemo(r));
+  S.demoRegs = [];
   save(); render();
   toast(I18N.ar.demoRemoved + ' · ' + I18N.en.demoRemoved);
 }
@@ -6352,6 +6384,20 @@ function wireView() {
   set('#s_phone', 'phone'); set('#s_email', 'email'); set('#s_address', 'address');
   set('#s_about', 'about'); set('#s_aboutAr', 'aboutAr');
   set('#s_publicUrl', 'publicUrl'); set('#s_lang', 'lang', 'ar'); set('#s_theme', 'theme', 'light');
+  // keep the focus in the field, so its change event does not redraw the button away before the click lands
+  bind('#btnSaveSettings', 'mousedown', e => e.preventDefault());
+  bind('#btnSaveSettings', 'click', async () => {
+    [['#s_center', 'centerName', 'SAYC'], ['#s_centerAr', 'centerNameAr'], ['#s_phone', 'phone'], ['#s_email', 'email'], ['#s_address', 'address'],
+     ['#s_about', 'about'], ['#s_aboutAr', 'aboutAr'], ['#s_publicUrl', 'publicUrl']].forEach(([sel, key, fallback]) => {
+      const el = $(sel); if (el) S.settings[key] = el.value.trim() || fallback || '';
+    });
+    $$('[data-frate]').forEach(el => { const f = (S.facilities || []).find(x => x.id === el.dataset.frate); if (f) f.rate = Number(el.value) || 0; });
+    const stored = save();
+    render();
+    const online = !(sb && admin) || await pushData();
+    const key = !stored ? 'storageFull' : online ? 'saved' : 'savedHereOnly';
+    toast(I18N.ar[key] + ' · ' + I18N.en[key]);
+  });
 
   bind('#btnFullDocPack', 'click', downloadFullDocumentationPackage);
   bind('#btnFullExcelPack', 'click', downloadFullAnnualExcel);
@@ -6526,19 +6572,21 @@ document.addEventListener('click', e => {
   const rj = hit('data-reject'); if (rj) { rejectRequest(rj); return; }
   const rd = hit('data-rdel');
   if (rd) {
-    if (!confirm(t('confirmDel'))) return;
     const targetReg = S.registrations.find(x => x.id === rd);
-    if (sb) {
+    if (!targetReg) return;
+    // the member goes only with their last approved request, and the question says so
+    const linked = targetReg.status === 'approved' ? findMemberForReg(targetReg) : null;
+    const lastOne = linked && !S.registrations.some(x => x.id !== rd && x.status === 'approved' && findMemberForReg(x) === linked);
+    if (!confirm(lastOne ? I18N.ar.delReqAndMember + ' ' + mName(linked) + '\n' + I18N.en.delReqAndMember + ' ' + (linked.name || linked.nameAr) : t('confirmDel'))) return;
+    S.demoRegs = (S.demoRegs || []).filter(x => x.id !== rd);
+    if (sb && !isDemo(targetReg)) {
       sb.from('registrations').delete().eq('id', rd).then(({ error }) => {
         if (error) console.warn('Supabase delete error:', error);
       });
     }
-    if (targetReg && targetReg.status === 'approved') {
-      const linkedMember = findMemberForReg(targetReg);
-      if (linkedMember) {
-        S.members = S.members.filter(x => x.id !== linkedMember.id);
-        S.sessions.forEach(s => { if (s.records) delete s.records[linkedMember.id]; });
-      }
+    if (lastOne) {
+      S.members = S.members.filter(x => x.id !== linked.id);
+      S.sessions.forEach(s => { if (s.records) delete s.records[linked.id]; });
     }
     S.registrations = S.registrations.filter(x => x.id !== rd);
     save(); render(); toast(t('deleted')); return;
