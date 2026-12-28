@@ -278,7 +278,7 @@ html[dir="rtl"] .toast{transform:translateX(50%)}
   .topbar{padding:11px 14px;gap:10px}
   .topbar h1{font-size:18px}
   .topbar-actions{width:100%;display:flex;gap:8px;flex-wrap:wrap}
-  .topbar-actions .btn{flex:1;min-width:0;padding:8px 10px;font-size:13px}
+  .topbar-actions .btn{flex:1 1 140px;min-width:0;padding:8px 10px;font-size:13px;white-space:normal;line-height:1.25;justify-content:center;text-align:center}
   .content{padding:14px;padding-bottom:92px;max-width:100%;overflow-x:hidden}
   .pub-body{padding:15px 15px 96px;max-width:100%;overflow-x:hidden}
   .pub-head{padding:10px 14px}
@@ -2068,7 +2068,6 @@ function shellAdmin(inner, title, sub, actions) {
           ${adminUser && adminUser.email ? `<span class="adm-user-email" style="opacity:.88">· ${esc(adminUser.email)}</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:6px">
-          <button type="button" class="btn logout-pill" data-lang>${S.settings.lang === 'ar' ? 'English' : 'العربية'}</button>
           <button type="button" class="btn logout-pill" data-exit-admin>${svg('unlock', 'style="width:14px;height:14px"')}${esc(t('logoutBtn'))}</button>
         </div>
       </div>
@@ -5995,7 +5994,7 @@ function adminActions() {
     case 'schedule': return csvBtn + `<button class="btn primary" data-sedit="new">${svg('plus')}${esc(t('scheduleSession'))}</button>`;
     case 'rentals': return `<button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>` + csvBtn;
     case 'requests': return `<button class="btn" data-sync="1">${svg('refresh')}${esc(t('sync'))}</button>` + csvBtn;
-    case 'dash': return `<button class="btn accent" data-qr="membership">${svg('qr')}${esc(t('membershipQr'))}</button><button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button><button class="btn primary" data-renew-modal="1">${svg('refresh')}${esc(t('renewById'))}</button><button class="btn" data-act="print">${svg('print')}${esc(t('print'))}</button>`;
+    case 'dash': return `<button class="btn accent" data-qr="membership">${svg('qr')}${esc(t('membershipQr'))}</button><button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button><button class="btn primary" data-renew-modal="1">${svg('refresh')}${esc(t('renewById'))}</button>`;
     case 'reports': return '';
     default: return '';
   }
