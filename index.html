@@ -363,7 +363,7 @@ window.SAYC_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX
 /* ==========================================================================
    SAYC — Saumaisma & Al-Daayen Youth Center · v2.0
    Programs-first youth center app. Public side + PIN-protected admin side.
-   All data stays in this browser. Settings > Backup to export.
+   Data is kept online (Supabase) with an offline copy in this browser. Settings > Backup to export.
    ========================================================================== */
 'use strict';
 
@@ -556,7 +556,7 @@ const I18N = {
     resetPrograms: 'Reset programs to default',
     centerName: 'Center name', language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark',
     dataStored: 'Data storage',
-    dataStoredHint: 'Registration requests sync securely with Supabase. Keep regular local backups of schedules and attendance.',
+    dataStoredHint: 'Data is saved online and kept on this device for offline use. Keep regular backups.',
     adminPin: 'Admin PIN', enterPin: 'Enter admin PIN', wrongPin: 'Wrong PIN', unlock: 'Unlock',
     adminHint: 'Staff only.',
     sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday',
@@ -786,7 +786,7 @@ const I18N = {
     resetPrograms: 'إعادة البرامج الافتراضية',
     centerName: 'اسم المركز', language: 'اللغة', theme: 'المظهر', light: 'فاتح', dark: 'داكن',
     dataStored: 'تخزين البيانات',
-    dataStoredHint: 'تتم مزامنة طلبات التسجيل مع قاعدة البيانات السحابية. احتفظ بنسخة احتياطية بانتظام.',
+    dataStoredHint: 'تُحفظ البيانات على الإنترنت مع نسخة في هذا الجهاز للعمل دون اتصال. احتفظ بنسخة احتياطية بانتظام.',
     adminPin: 'رمز الإدارة', enterPin: 'أدخل رمز الإدارة', wrongPin: 'رمز غير صحيح', unlock: 'دخول',
     adminHint: 'للموظفين فقط.',
     sun: 'الأحد', mon: 'الاثنين', tue: 'الثلاثاء', wed: 'الأربعاء', thu: 'الخميس', fri: 'الجمعة', sat: 'السبت',
@@ -970,7 +970,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -979,7 +979,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1875,7 +1875,7 @@ function load() {
   S.seq = Object.assign({ member: 1, booking: 1 }, S.seq || {});
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); queuePush(); return true; }
   catch (e) {
     console.warn('Could not persist', e);
     if (String(e && e.name).indexOf('Quota') >= 0 || String(e).indexOf('quota') >= 0) toast(t('storageFull'));
@@ -1883,8 +1883,156 @@ function save() {
     return false;
   }
 }
+/* ------------------------------ online data ------------------------------
+   Programs, sessions, attendance, members, announcements, facilities and the
+   public settings live in the Supabase table sayc_store. localStorage is the
+   offline copy. Visitors only receive the public rows (database rules).      */
+const SYNC_KEY = 'sayc.sync.v1';
+const PUBLIC_SETTINGS = ['centerName', 'centerNameAr', 'phone', 'email', 'address', 'about', 'aboutAr', 'minAge', 'maxAge', 'publicUrl'];
+// syncBase: fingerprint of every row as the server had it at this admin device's last contact (null = none)
+let syncBase = null;
+try { syncBase = JSON.parse(localStorage.getItem(SYNC_KEY)); } catch (_) {}
+let pushChain = Promise.resolve(true), pushTimer = null, pulling = null, pushWarned = false;
+function keepSyncBase() {
+  try { syncBase ? localStorage.setItem(SYNC_KEY, JSON.stringify(syncBase)) : localStorage.removeItem(SYNC_KEY); } catch (_) {}
+}
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
+function fingerprint(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36) + '.' + str.length;
+}
+function localRows() {
+  const rows = new Map();
+  const put = (kind, id, data) => rows.set(kind + '|' + id, canon(data));
+  (S.programs || []).forEach(p => put('program', p.id, p));
+  (S.sessions || []).forEach(x => {
+    const pub = Object.assign({}, x); delete pub.records;
+    put('session', x.id, pub);
+    if (x.records && Object.keys(x.records).length) put('attendance', x.id, x.records);
+  });
+  (S.members || []).forEach(m => put('member', m.id, m));
+  (S.announcements || []).forEach(a => put('announcement', a.id, a));
+  facList().forEach(f => put('facility', f.id, f));
+  put('settings', 'center', PUBLIC_SETTINGS.reduce((o, k) => { o[k] = S.settings[k]; return o; }, {}));
+  return rows;
+}
+function applyRows(rows, everything) {
+  const of = kind => Array.from(rows).filter(([k]) => k.startsWith(kind + '|')).map(([k, v]) => [k.slice(kind.length + 1), JSON.parse(v)]);
+  const list = kind => of(kind).map(x => x[1]);
+  const marks = new Map(of('attendance'));
+  S.programs = list('program');
+  S.sessions = list('session').map(x => Object.assign(x, { records: marks.get(x.id) || {} }));
+  S.announcements = list('announcement').sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  if (list('facility').length) S.facilities = list('facility');
+  Object.assign(S.settings, list('settings')[0] || {});
+  if (everything) S.members = list('member');
+}
+async function fetchRows() {
+  let all = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from('sayc_store').select('kind,id,data').order('seq').range(from, from + 999);
+    if (error || !Array.isArray(data)) return null;
+    all = all.concat(data);
+    if (data.length < 1000) return all;
+  }
+}
+function pullData() {
+  // one download at a time; a call made meanwhile runs after it (the user may just have signed in)
+  const run = (pulling || Promise.resolve()).then(downloadData);
+  pulling = run;
+  return run;
+}
+async function downloadData() {
+  if (!sb || $('#modalRoot').innerHTML.trim()) return false;
+  try {
+    const asAdmin = admin;
+    await pushChain;
+    const data = await fetchRows();
+    if (!data || asAdmin !== admin || $('#modalRoot').innerHTML.trim()) return false;
+    const server = new Map(data.map(r => [r.kind + '|' + r.id, canon(r.data)]));
+    if (!server.has('settings|center')) {
+      // the online database is still empty: the first admin device fills it
+      if (!asAdmin) return false;
+      syncBase = {}; keepSyncBase();
+      return await pushData();
+    }
+    const mine = localRows();
+    // changes made on this device that have not reached the server yet
+    const pending = !syncBase ? [] : Array.from(new Set([...mine.keys(), ...Object.keys(syncBase)]))
+      .filter(k => mine.has(k) ? fingerprint(mine.get(k)) !== syncBase[k] : k in syncBase);
+    if (!asAdmin && pending.length) return false;
+    const merged = new Map(server);
+    pending.forEach(k => mine.has(k) ? merged.set(k, mine.get(k)) : merged.delete(k));
+    syncBase = null;
+    if (asAdmin) { syncBase = {}; server.forEach((v, k) => { syncBase[k] = fingerprint(v); }); }
+    keepSyncBase();
+    const before = canon(Array.from(localRows()).sort());
+    applyRows(merged, asAdmin);
+    save();
+    if (canon(Array.from(localRows()).sort()) !== before) render();
+    return true;
+  } catch (err) {
+    console.warn('Data sync note:', err);
+    return false;
+  }
+}
+async function sendChanges() {
+  if (!syncBase) return false;
+  try {
+    const mine = localRows();
+    const changed = Array.from(mine.keys()).filter(k => fingerprint(mine.get(k)) !== syncBase[k]);
+    for (let i = 0; i < changed.length; i += 40) {
+      const part = changed.slice(i, i + 40);
+      const { error } = await sb.from('sayc_store').upsert(part.map(k => {
+        const cut = k.indexOf('|');
+        return { kind: k.slice(0, cut), id: k.slice(cut + 1), data: JSON.parse(mine.get(k)) };
+      }), { onConflict: 'kind,id' });
+      if (error) throw error;
+      part.forEach(k => { syncBase[k] = fingerprint(mine.get(k)); });
+    }
+    for (const k of Object.keys(syncBase).filter(x => !mine.has(x))) {
+      const cut = k.indexOf('|');
+      const { error } = await sb.from('sayc_store').delete().eq('kind', k.slice(0, cut)).eq('id', k.slice(cut + 1));
+      if (error) throw error;
+      delete syncBase[k];
+    }
+    keepSyncBase();
+    pushWarned = false;
+    return true;
+  } catch (err) {
+    console.warn('Data upload note:', err && err.message);
+    keepSyncBase();
+    if (!pushWarned) { pushWarned = true; toast(t('notUploaded')); }
+    return false;
+  }
+}
+function pushData() {
+  if (!sb || !admin) return Promise.resolve(false);
+  pushChain = pushChain.then(sendChanges);
+  return pushChain;
+}
+function queuePush() {
+  if (!sb || !admin || !syncBase) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushData, 600);
+}
+/* on logout: upload what is left, then remove private data from this device */
+function endAdminSession() {
+  pushData().then(sent => {
+    if (sb) { try { sb.auth.signOut(); } catch (_) {} }
+    if (!sent || admin) return; // not uploaded: this device still holds the only copy
+    S.members = []; S.registrations = [];
+    (S.sessions || []).forEach(x => { x.records = {}; });
+    syncBase = null; keepSyncBase();
+    save(); render();
+  });
+}
 function nextMemberCode() {
-  const n = S.seq.member || 1;
+  // members may have been added on another device, so look at the codes already in use
+  const used = (S.members || []).map(m => +(String(m.code || '').match(/^SAYC-(\d+)$/) || [])[1] || 0);
+  const n = Math.max(S.seq.member || 1, ...used.map(x => x + 1));
   S.seq.member = n + 1;
   return 'SAYC-' + String(n).padStart(4, '0');
 }
@@ -2037,12 +2185,14 @@ function go(id) {
   page = id;
   render();
   window.scrollTo({ top: 0 });
+  if (admin) pullData();
   if (admin && (id === 'dash' || id === 'requests' || id === 'rentals')) {
     syncRegistrations(false);
     syncFacilityBookings(false);
   }
 }
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) pullData();
   if (!document.hidden && !admin) syncProgramCounts();
   if (!document.hidden && admin) {
     syncRegistrations(false);
@@ -5451,7 +5601,7 @@ function resetIdleTimer() {
   if (!admin) return;
   idleTimer = setTimeout(() => {
     if (admin) {
-      if (sb) { try { sb.auth.signOut(); } catch (_) {} }
+      endAdminSession();
       stopRealtime();
       admin = false;
       adminUser = null;
@@ -5527,6 +5677,7 @@ function askPin() {
         closeModal();
         render();
         resetIdleTimer();
+        pullData();
         syncRegistrations(false);
         subscribeRegistrations();
         syncFacilityBookings(false);
@@ -5879,6 +6030,7 @@ function doRestore() {
         const data = JSON.parse(fr.result);
         if (!data || typeof data !== 'object' || !Array.isArray(data.members)) throw new Error('bad');
         if (!confirm(t('restoreWarn'))) return;
+        if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
         S = Object.assign(DEFAULTS(), data);
         S.settings = Object.assign(DEFAULTS().settings, S.settings || {});
         if (!S.programs || !S.programs.length) S.programs = makePrograms();
@@ -5954,6 +6106,7 @@ function exportCurrentCsv() {
   toast(t('saved'));
 }
 function loadDemoMembers() {
+  if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
   const names = [
     ['Ahmed Al-Kuwari', 'أحمد الكواري', 16], ['Mohammed Al-Sulaiti', 'محمد السليطي', 13],
     ['Khalid Al-Marri', 'خالد المري', 15], ['Youssef Al-Naimi', 'يوسف النعيمي', 16],
@@ -6125,10 +6278,12 @@ function wireView() {
   bind('#btnDemo', 'click', loadDemoMembers);
   bind('#btnResetProg', 'click', () => {
     if (!confirm(t('restoreWarn'))) return;
+    if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
     S.programs = makePrograms(); save(); render(); toast(t('saved'));
   });
   bind('#btnClear', 'click', () => {
     if (!confirm(t('clearWarn'))) return;
+    if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
     const pin = S.settings.pin;
     S = DEFAULTS(); S.settings.pin = pin; S.programs = makePrograms();
     save(); render(); toast(t('deleted'));
@@ -6143,7 +6298,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-theme-toggle]')) { S.settings.theme = S.settings.theme === 'dark' ? 'light' : 'dark'; save(); render(); return; }
   if (e.target.closest('[data-admin]')) { askPin(); return; }
   if (e.target.closest('[data-exit-admin]')) {
-    if (sb) { try { sb.auth.signOut(); } catch (_) {} }
+    endAdminSession();
     stopRealtime();
     admin = false; adminUser = null; page = 'home'; render(); syncFacilityBookings(false); return;
   }
@@ -6335,7 +6490,7 @@ load();
 save();
 render();
 
-(function handleDeepLinksAndSession() {
+(async function handleDeepLinksAndSession() {
   const params = new URLSearchParams(window.location.search);
   const verifyParam = params.get('verify');
   const bookParam = params.get('book');
@@ -6344,6 +6499,10 @@ render();
 
   syncFacilityBookings(false);
   syncProgramCounts();
+  // links from QR posters need the online programs first (but never wait long)
+  if (verifyParam || bookParam || joinParam || progParam) {
+    await Promise.race([pullData(), new Promise(done => setTimeout(done, 4000))]);
+  }
 
   if (verifyParam) {
     setTimeout(() => showVerifyModal(params), 90);
@@ -6379,6 +6538,7 @@ render();
         syncFacilityBookings(false);
         subscribeFacilityBookings();
       }
+      pullData();
     }).catch(() => {});
   }
 })();
