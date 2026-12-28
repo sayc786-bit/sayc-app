@@ -970,7 +970,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -979,7 +979,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1787,8 +1787,17 @@ let rtBookingsChannel = null;
 async function syncFacilityBookings(showToastMsg) {
   if (!sb) return;
   try {
-    let res = await sb.from('facility_bookings').select('*').order('created_at', { ascending: false });
-    if (res.error) res = await sb.from('facility_bookings').select('*');
+    const asAdmin = admin;
+    let res;
+    if (asAdmin) {
+      res = await sb.from('facility_bookings').select('*').order('created_at', { ascending: false });
+      if (res.error) res = await sb.from('facility_bookings').select('*');
+    } else {
+      // visitors only need the taken time slots, never names, QIDs, phones or ID photos
+      res = await sb.rpc('booked_slots');
+      if (res.error) res = await sb.from('facility_bookings').select('facility_id,booking_date,start_time,end_time,status');
+    }
+    if (asAdmin !== admin) return; // signed in or out while loading
     if (res.error) {
       console.warn('Bookings sync note:', res.error.message);
       return;
@@ -1822,6 +1831,12 @@ async function syncFacilityBookings(showToastMsg) {
   } catch (err) {
     console.warn('Bookings sync exception:', err);
   }
+}
+
+/* only accounts listed in the database may use the admin screens; the database rules enforce the same */
+async function isAdminUser() {
+  try { const { data, error } = await sb.rpc('is_admin'); return error ? true : data !== false; }
+  catch (_) { return true; }
 }
 
 function subscribeFacilityBookings() {
@@ -2025,6 +2040,7 @@ function go(id) {
   }
 }
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !admin) syncProgramCounts();
   if (!document.hidden && admin) {
     syncRegistrations(false);
     syncFacilityBookings(false);
@@ -2160,6 +2176,7 @@ function nextProgramCard(x) {
         <div style="font-weight:800;font-size:18px;margin-top:6px">${esc(pName(x.p))}</div>
         <div style="font-weight:700;color:var(--blue);margin-top:3px">${esc(w.date)}${w.time ? ` · <bdi>${esc(w.time)}</bdi>` : ''}</div>
         ${venue ? `<div style="font-size:12.5px;color:var(--text-3)">${esc(vName(venue))}</div>` : ''}
+        ${seatText(x.p) ? `<div style="font-size:12.5px;font-weight:700">${esc(seatText(x.p))}</div>` : ''}
       </div>
     </div>
   </button>`;
@@ -2264,8 +2281,28 @@ function viewPublicRentals() {
   ${facilitiesGridHtml(false)}`;
 }
 
+/* visitors have no member list: they get per-program totals from the database (numbers only) */
+let regCounts = null;
+async function syncProgramCounts() {
+  if (!sb || typeof sb.rpc !== 'function') return;
+  try {
+    const { data, error } = await sb.rpc('program_counts');
+    if (error || !Array.isArray(data)) return;
+    regCounts = {};
+    data.forEach(x => { regCounts[x.program_name] = Number(x.n) || 0; });
+    if (!admin) render();
+  } catch (_) {}
+}
+const onlineCounts = () => !admin && regCounts !== null;
+const takenSeats = p => onlineCounts() ? (regCounts[p.name] || 0) : enrolledIn(p.id).length;
+function seatText(p) {
+  const n = takenSeats(p), cap = +p.capacity || 0;
+  if (!onlineCounts()) return cap ? (cap - n > 0 ? (cap - n) + ' ' + t('spotsLeft') : t('full')) : '';
+  if (!cap) return n + ' ' + t('enrolled');
+  return `${n} / ${cap} ${t('enrolled')}` + (n >= cap ? ' · ' + t('full') : '');
+}
+
 function programTile(p) {
-  const n = enrolledIn(p.id).length;
   const cap = +p.capacity || 0;
   const cover = p.photo || (p.gallery || [])[0];
   return `<button class="ptile" data-prog="${p.id}">
@@ -2277,7 +2314,7 @@ function programTile(p) {
       <div><div class="pn">${esc(pName(p))}</div>
       <div class="pa">${esc(S.settings.lang === 'ar' ? p.name : (p.nameAr || ''))}</div></div>
       <div class="pm"><span>${esc(p.ageGroup || t('openToAll'))}</span>
-        ${cap ? `<span>· ${cap - n > 0 ? (cap - n) + ' ' + t('spotsLeft') : t('full')}</span>` : ''}
+        ${seatText(p) ? `<span>· ${esc(seatText(p))}</span>` : ''}
         ${p.isPublic ? `<span class="chip g" style="padding:1px 7px;font-size:10.5px">${esc(t('publicNoMembershipBadge'))}</span>` : ''}</div>
     </div>
   </button>`;
@@ -2374,7 +2411,7 @@ function viewAbout() {
 /* --------------------------- program detail + join ----------------------- */
 function programDetail(id) {
   const p = progById(id); if (!p) return;
-  const n = enrolledIn(p.id).length;
+  const n = takenSeats(p);
   const cap = +p.capacity || 0;
   const left = cap ? cap - n : null;
   const row = (label, val) => val ? `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2)">
@@ -2604,6 +2641,7 @@ function joinForm(id) {
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = t('submitting'); }
 
       const showDone = () => {
+        syncProgramCounts();
         closeModal();
         setTimeout(() => openModal({
           narrow: true, saveLabel: null, title: t('thanks'),
@@ -4652,7 +4690,7 @@ function showMemberCard(m, regFallback) {
         const w = window.open('', '_blank', 'width=720,height=960');
         if (!w) return;
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC Registration Card — ${esc(cData.code)}</title>
-          <style>body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}
+          <style>@page{margin:0}body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}
           img{max-width:520px;width:100%;height:auto;border-radius:18px}</style></head>
           <body><img src="${dataUrl}" alt="SAYC Card"><script>window.onload=function(){window.print();}<\/script></body></html>`);
         w.document.close();
@@ -5101,7 +5139,7 @@ function showBookingPass(b) {
         const w = window.open('', '_blank', 'width=720,height=960');
         if (!w) return;
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC Booking Pass — ${esc(b.ref)}</title>
-          <style>body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}img{max-width:520px;width:100%;height:auto;border-radius:18px}</style></head>
+          <style>@page{margin:0}body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}img{max-width:520px;width:100%;height:auto;border-radius:18px}</style></head>
           <body><img src="${dataUrl}" alt="Booking Pass"><script>window.onload=function(){window.print();}<\/script></body></html>`);
         w.document.close();
       });
@@ -5438,6 +5476,7 @@ function resetIdleTimer() {
       adminUser = null;
       page = 'home';
       render();
+      syncFacilityBookings(false);
       toast(t('sessionLocked'));
     }
   }, IDLE_LIMIT_MS);
@@ -5480,7 +5519,7 @@ function askPin() {
       const btn = modalEl ? modalEl.querySelector('[data-save]') : null;
       if (btn) { btn.disabled = true; btn.textContent = t('submitting'); }
 
-      sb.auth.signInWithPassword({ email, password }).then(({ data, error }) => {
+      sb.auth.signInWithPassword({ email, password }).then(async ({ data, error }) => {
         if (error || !data || !data.user) {
           if (btn) { btn.disabled = false; btn.textContent = t('signIn'); }
           failedLoginCount++;
@@ -5491,6 +5530,12 @@ function askPin() {
           } else {
             toast(t('loginFailed'));
           }
+          return;
+        }
+        if (!(await isAdminUser())) {
+          sb.auth.signOut();
+          if (btn) { btn.disabled = false; btn.textContent = t('signIn'); }
+          toast(t('notAdmin'));
           return;
         }
         failedLoginCount = 0;
@@ -5654,7 +5699,7 @@ function showQrModal(target) {
         const w = window.open('', '_blank', 'width=720,height=900');
         if (!w) return;
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC QR Poster</title>
-          <style>body{font-family:"Segoe UI",Tahoma,sans-serif;text-align:center;padding:48px 24px;color:#16232E}
+          <style>@page{margin:0}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;text-align:center;padding:48px 24px;color:#16232E}
           .box{max-width:520px;margin:0 auto;border:3px solid #1B7FB8;border-radius:28px;padding:40px 28px}
           img.logo{width:92px;height:92px;object-fit:contain;margin-bottom:12px}
           h1{font-size:26px;margin:6px 0;color:#1B7FB8}
@@ -6119,7 +6164,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-exit-admin]')) {
     if (sb) { try { sb.auth.signOut(); } catch (_) {} }
     stopRealtime();
-    admin = false; adminUser = null; page = 'home'; render(); return;
+    admin = false; adminUser = null; page = 'home'; render(); syncFacilityBookings(false); return;
   }
   const qrTarget = hit('data-qr'); if (qrTarget) { showQrModal(qrTarget); return; }
   if (hit('data-sync')) { syncRegistrations(true); return; }
@@ -6317,6 +6362,7 @@ render();
   const progParam = params.get('program');
 
   syncFacilityBookings(false);
+  syncProgramCounts();
 
   if (verifyParam) {
     setTimeout(() => showVerifyModal(params), 90);
@@ -6340,8 +6386,9 @@ render();
   }
 
   if (sb) {
-    sb.auth.getSession().then(({ data }) => {
+    sb.auth.getSession().then(async ({ data }) => {
       if (data && data.session && data.session.user) {
+        if (!(await isAdminUser())) { sb.auth.signOut(); return; }
         admin = true;
         adminUser = data.session.user;
         if (page === 'home') page = 'dash';
