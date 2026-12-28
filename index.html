@@ -970,7 +970,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -979,7 +979,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -4667,6 +4667,134 @@ async function generateCardCanvas(cData) {
   return canvas;
 }
 
+/* ------------------------------ ID card ------------------------------ */
+// 85.6 x 54 mm at 300 dpi. The card and its QR carry only the last 4 digits of the QID.
+const ID_W = 1011, ID_H = 638;
+const maskedQid = q => { const d = String(q || '').replace(/\D/g, ''); return d.length >= 4 ? '•••• ' + d.slice(-4) : ''; };
+function idVerifyUrl(c) {
+  const base = getBasePublicUrl().trim().replace(/\/$/, '');
+  return `${base}${base.includes('?') ? '&' : '?'}verify=${encodeURIComponent(c.code)}&n=${encodeURIComponent(c.name)}&q=${encodeURIComponent(maskedQid(c.qid))}&exp=${encodeURIComponent(c.expiryISO)}`;
+}
+function idText(ctx, text, x, y, o) {
+  let size = o.size;
+  const font = () => `${o.weight || 700} ${size}px "Segoe UI", Tahoma, Arial, sans-serif`;
+  ctx.font = font();
+  while (size > 14 && ctx.measureText(text).width > o.max) { size--; ctx.font = font(); }
+  ctx.direction = o.rtl ? 'rtl' : 'ltr';
+  ctx.textAlign = o.align || 'left';
+  ctx.fillStyle = o.color || '#16232E';
+  ctx.fillText(text, x, y, o.max);
+  ctx.direction = 'ltr';
+}
+function idBase() {
+  const canvas = document.createElement('canvas');
+  canvas.width = ID_W; canvas.height = ID_H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, ID_W, ID_H);
+  return [canvas, ctx];
+}
+async function generateIdFront(c) {
+  const [canvas, ctx] = idBase();
+  ctx.fillStyle = '#0D4F76'; ctx.fillRect(0, 0, ID_W, 150);
+  ctx.fillStyle = '#F1861A'; ctx.fillRect(0, 150, ID_W, 10);
+  const logo = await loadImgAsync(LOGO);
+  ctx.fillStyle = '#FFFFFF'; drawRoundedRect(ctx, 28, 18, 114, 114, 18); ctx.fill();
+  if (logo) ctx.drawImage(logo, 34, 24, 102, 102);
+  idText(ctx, c.centerName, 166, 66, { size: 36, max: ID_W - 196, color: '#FFFFFF' });
+  idText(ctx, c.centerNameAr, ID_W - 30, 118, { size: 34, max: ID_W - 196, color: '#E8F3FA', rtl: true, align: 'right' });
+
+  const px = 30, py = 184, pw = 222, ph = 282;
+  const photo = await loadImgAsync(c.photo);
+  ctx.save(); drawRoundedRect(ctx, px, py, pw, ph, 18); ctx.clip();
+  ctx.fillStyle = '#E8F3FA'; ctx.fillRect(px, py, pw, ph);
+  if (photo) {
+    const k = Math.max(pw / photo.width, ph / photo.height);
+    ctx.drawImage(photo, px + (pw - photo.width * k) / 2, py + (ph - photo.height * k) / 2, photo.width * k, photo.height * k);
+  } else {
+    idText(ctx, (Array.from(String(c.name).trim())[0] || '?').toUpperCase(), px + pw / 2, py + ph / 2 + 45, { size: 130, max: pw, color: '#1B7FB8', align: 'center' });
+  }
+  ctx.restore();
+
+  const x = 280, right = ID_W - 30;
+  idText(ctx, c.name, x, 226, { size: 42, max: right - x, weight: 800 });
+  if (c.nameAr && c.nameAr !== c.name) idText(ctx, c.nameAr, right, 278, { size: 38, max: right - x, color: '#1B7FB8', rtl: true, align: 'right' });
+  const field = (label, value, y, max, color) => {
+    idText(ctx, label, x, y, { size: 21, max, color: '#5A6B7A', weight: 600 });
+    idText(ctx, value, x, y + 38, { size: 32, max, color });
+  };
+  const col = 470;
+  field('Registration No. · رقم التسجيل', c.code, 330, col, '#1B7FB8');
+  field('Program · البرنامج', c.category, 416, col);
+  field('Valid Until · صالحة حتى', String(c.expiryISO).split('-').reverse().join('/') + (c.isExpired ? ' (EXPIRED)' : ''), 502, col, c.isExpired ? '#D9534F' : '#1F9D6B');
+  if (maskedQid(c.qid)) idText(ctx, 'QID ' + maskedQid(c.qid), px + pw / 2, 510, { size: 28, max: pw, align: 'center', color: '#5A6B7A' });
+
+  if (typeof QRCode === 'function') {
+    const host = document.createElement('div');
+    new QRCode(host, { text: idVerifyUrl(c), width: 410, height: 410, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.L });
+    const qr = host.querySelector('canvas');
+    if (qr) { ctx.imageSmoothingEnabled = false; ctx.drawImage(qr, ID_W - 236, 344, 205, 205); ctx.imageSmoothingEnabled = true; }
+  }
+  ctx.fillStyle = '#0D4F76'; ctx.fillRect(0, ID_H - 56, ID_W, 56);
+  idText(ctx, 'MEMBER CARD · بطاقة عضوية', ID_W / 2, ID_H - 19, { size: 27, max: ID_W - 60, color: '#FFFFFF', align: 'center' });
+  return canvas;
+}
+function generateIdBack(c) {
+  const [canvas, ctx] = idBase();
+  ctx.fillStyle = '#0D4F76'; ctx.fillRect(0, 0, ID_W, 84);
+  ctx.fillStyle = '#F1861A'; ctx.fillRect(0, 84, ID_W, 8);
+  idText(ctx, 'Club Rules', 36, 55, { size: 32, max: 450, color: '#FFFFFF' });
+  idText(ctx, 'قوانين المركز', ID_W - 36, 55, { size: 32, max: 450, color: '#FFFFFF', rtl: true, align: 'right' });
+  const rules = [
+    ['1. This card is personal and not transferable.', 'البطاقة شخصية ولا يجوز إعارتها.'],
+    ['2. Follow staff, coach and safety instructions.', 'الالتزام بتعليمات المشرفين والمدربين وقواعد السلامة.'],
+    ['3. Wear proper sportswear and respect others.', 'ارتداء الملابس الرياضية المناسبة واحترام الآخرين.']
+  ];
+  rules.forEach((r, i) => {
+    idText(ctx, r[0], 36, 150 + i * 92, { size: 30, max: ID_W - 72 });
+    idText(ctx, r[1], ID_W - 36, 190 + i * 92, { size: 29, max: ID_W - 72, color: '#1B7FB8', rtl: true, align: 'right' });
+  });
+  ctx.fillStyle = '#FFF4E8'; ctx.fillRect(0, 420, ID_W, 126);
+  idText(ctx, 'If found, please return to the center.', ID_W / 2, 468, { size: 31, max: ID_W - 60, align: 'center' });
+  idText(ctx, 'في حال العثور على البطاقة يرجى تسليمها للمركز.', ID_W / 2, 520, { size: 31, max: ID_W - 60, align: 'center', rtl: true });
+  idText(ctx, 'IT Department · قسم تقنية المعلومات', ID_W / 2, 586, { size: 27, max: ID_W - 60, align: 'center', color: '#0D4F76' });
+  idText(ctx, c.centerName + ' · ' + c.code, ID_W / 2, 622, { size: 19, max: ID_W - 60, align: 'center', color: '#8D9AA6', weight: 600 });
+  return canvas;
+}
+async function idCardImage(c) {
+  const front = await generateIdFront(c), back = generateIdBack(c);
+  const out = document.createElement('canvas');
+  out.width = ID_W + 60; out.height = ID_H * 2 + 90;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#C9D3DD'; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(front, 30, 30);
+  ctx.drawImage(back, 30, ID_H + 60);
+  return out;
+}
+// mode 'a4': both sides side by side on one sheet with cut lines; 'card': one side per page at card size
+function idPrintHtml(c, front, back, mode) {
+  const css = mode === 'card'
+    ? `@page{size:85.6mm 54mm;margin:0}html,body{margin:0}img{display:block;width:85.6mm;height:54mm}img+img{break-before:page}`
+    : `@page{size:A4 portrait;margin:0}html,body{margin:0;background:#fff}.sheet{display:flex;gap:8mm;justify-content:center;padding-top:20mm}
+       .cut{outline:0.3mm dashed #666;outline-offset:1mm}img{display:block;width:85.6mm;height:54mm}
+       p{font:10pt "Segoe UI",Tahoma,sans-serif;text-align:center;color:#555;margin:8mm 0 0}`;
+  const imgs = mode === 'card'
+    ? `<img src="${front}" alt="front"><img src="${back}" alt="back">`
+    : `<div class="sheet"><div class="cut"><img src="${front}" alt="front"></div><div class="cut"><img src="${back}" alt="back"></div></div>
+       <p>Print at 100% (actual size), then cut along the dashed lines.<br><span dir="rtl">اطبع بالحجم الفعلي 100% ثم قص على الخطوط المتقطعة.</span></p>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>SAYC ID — ${esc(c.code)}</title>
+    <style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head>
+    <body>${imgs}<script>window.onload=function(){window.print();}<\/script></body></html>`;
+}
+async function printIdCard(c, mode) {
+  // open the window first: browsers block it after an await
+  const w = window.open('', '_blank', 'width=900,height=700');
+  if (!w) return;
+  const front = await generateIdFront(c), back = generateIdBack(c);
+  w.document.write(idPrintHtml(c, front.toDataURL('image/png'), back.toDataURL('image/png'), mode));
+  w.document.close();
+}
+
 function showMemberCard(m, regFallback) {
   const cData = buildCardData(m, regFallback);
   const whatsappText = [
@@ -4753,6 +4881,9 @@ function showMemberCard(m, regFallback) {
         <button type="button" class="btn ok" id="btnShareWa" style="flex:1;min-width:160px">${svg('whatsapp')}${esc(t('shareWhatsApp'))}</button>
         <button type="button" class="btn primary" id="btnDlCard">${svg('download')}${esc(t('downloadCard'))}</button>
         <button type="button" class="btn" id="btnPrintCard">${svg('print')}${esc(t('printCard'))}</button>
+        <button type="button" class="btn primary" id="btnPrintId">${svg('print')}${esc(t('printId'))}</button>
+        <button type="button" class="btn" id="btnPrintIdCard">${svg('card')}${esc(t('printIdPrinter'))}</button>
+        <button type="button" class="btn" id="btnSaveId">${svg('download')}${esc(t('saveIdImage'))}</button>
         ${cData.memberId ? `<button type="button" class="btn accent" data-renew-mid="${esc(cData.memberId)}">${svg('refresh')}${esc(t('renewNow'))}</button>` : ''}
       </div>`,
     onMount(root) {
@@ -4813,6 +4944,20 @@ function showMemberCard(m, regFallback) {
           ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappText)}`
           : `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
         window.open(waUrl, '_blank');
+      });
+
+      $('#btnPrintId', root).addEventListener('click', () => printIdCard(cData, 'a4'));
+      $('#btnPrintIdCard', root).addEventListener('click', () => printIdCard(cData, 'card'));
+      $('#btnSaveId', root).addEventListener('click', async () => {
+        const cvs = await idCardImage(cData);
+        cvs.toBlob(blob => {
+          if (!blob) return;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `SAYC-ID-${cData.code}.png`;
+          document.body.appendChild(a); a.click(); a.remove();
+          toast(t('saved'));
+        }, 'image/png');
       });
 
       $('#btnPrintCard', root).addEventListener('click', async () => {
