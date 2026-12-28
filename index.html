@@ -970,7 +970,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -979,7 +979,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1134,7 +1134,11 @@ const FACILITY_SEED = [
     noteAr: 'مغلق مؤقتاً لأعمال الصيانة الدورية'
   }
 ];
-const makeFacilities = () => FACILITY_SEED.map(f => Object.assign({}, f));
+// The center stopped booking these two. Their seed entries stay only so that old bookings keep their names.
+const CLOSED_FACILITIES = ['outdoor-grass', 'indoor-hall'];
+const facList = () => (S.facilities || []).filter(f => !CLOSED_FACILITIES.includes(f.id));
+const canBook = () => facList().some(f => f.status === 'available');
+const makeFacilities = () => FACILITY_SEED.filter(f => !CLOSED_FACILITIES.includes(f.id)).map(f => Object.assign({}, f));
 
 /* ---------------------------------- store -------------------------------- */
 const KEY = 'sayc.data.v3';
@@ -1971,7 +1975,7 @@ function overallAttendance() {
 }
 
 /* --------------------------------- routing ------------------------------- */
-const facById = id => (S.facilities || []).find(f => f.id === id);
+const facById = id => (S.facilities || []).find(f => f.id === id) || FACILITY_SEED.find(f => f.id === id);
 const fName = f => (S.settings.lang === 'ar' && f.nameAr) ? f.nameAr : f.name;
 const fNote = f => (S.settings.lang === 'ar' && f.noteAr) ? f.noteAr : (f.note || '');
 const pendingBookings = () => (S.bookings || []).filter(b => b.status === 'pending');
@@ -2013,7 +2017,6 @@ function hasBookingConflict(facId, dateISO, startHHMM, endHHMM, ignoreId) {
 const PUB_PAGES = [
   { id: 'home', key: 'home', icon: 'home' },
   { id: 'programs', key: 'programs', icon: 'grid' },
-  { id: 'rentals', key: 'rentals', icon: 'calendar' },
   { id: 'schedule', key: 'schedule', icon: 'clock' },
   { id: 'about', key: 'about', icon: 'info' },
 ];
@@ -2198,7 +2201,6 @@ function viewHome() {
     </div>
     <div style="margin-top:22px;position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn accent lg" data-join="membership">${svg('user')}${esc(t('joinClub'))}</button>
-      <button class="btn lg" data-book="facilities" style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:#fff">${svg('calendar')}${esc(t('bookFacility'))}</button>
     </div>
   </section>
 
@@ -2225,19 +2227,12 @@ function viewHome() {
     <button class="btn sm" data-go="schedule">${esc(t('viewAll'))}</button>
   </div>
   ${up.length ? up.slice(0, 6).map(x => sessionRow(x)).join('')
-    : `<div class="card"><div class="empty" style="padding:26px">${esc(t('noUpcoming'))}</div></div>`}
-
-  <div style="display:flex;align-items:center;gap:12px;margin:30px 0 13px">
-    <h3 style="font-size:19px">${esc(t('facilityRentals'))}</h3>
-    <div style="flex:1"></div>
-    <button class="btn sm" data-go="rentals">${esc(t('viewAll'))}</button>
-  </div>
-  ${facilitiesGridHtml(false)}`;
+    : `<div class="card"><div class="empty" style="padding:26px">${esc(t('noUpcoming'))}</div></div>`}`;
 }
 
 function facilitiesGridHtml(isAdminView) {
   return `<div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(245px,1fr))">
-    ${(S.facilities || []).map(f => {
+    ${facList().map(f => {
       const isAvail = f.status === 'available';
       return `<div class="card" style="display:flex;flex-direction:column;opacity:${isAvail ? '1' : '.86'}">
         <div class="card-b" style="display:flex;flex-direction:column;gap:10px;flex:1">
@@ -2265,20 +2260,6 @@ function facilitiesGridHtml(isAdminView) {
       </div>`;
     }).join('')}
   </div>`;
-}
-
-function viewPublicRentals() {
-  return `
-  <div class="card" style="margin-bottom:16px">
-    <div class="card-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:220px">
-        <h2 style="font-size:20px">${esc(t('facilityRentals'))}</h2>
-        <p style="margin:4px 0 0;color:var(--text-2);font-size:14px">${esc(t('facilityRentalsSub'))}</p>
-      </div>
-      <button type="button" class="btn primary" data-book="facilities">${svg('calendar')}${esc(t('bookFacility'))}</button>
-    </div>
-  </div>
-  ${facilitiesGridHtml(false)}`;
 }
 
 /* visitors have no member list: they get per-program totals from the database (numbers only) */
@@ -2726,9 +2707,9 @@ function joinForm(id) {
 
 /* ------------------------ Facility Rental Booking ------------------------ */
 function bookingForm(preselectFacId) {
-  const availFacs = (S.facilities || []).filter(f => f.status === 'available');
+  const availFacs = facList().filter(f => f.status === 'available');
   if (!availFacs.length) {
-    toast(t('underMaintenance'));
+    toast(t('bookingClosed'));
     return;
   }
   const chosenFac = availFacs.find(f => f.id === preselectFacId) || availFacs[0];
@@ -2758,7 +2739,7 @@ function bookingForm(preselectFacId) {
       <div class="fgrid">
         <div class="field full"><label>${esc(t('selectFacility'))} *</label>
           <select id="b_fac">
-            ${(S.facilities || []).map(f => {
+            ${facList().map(f => {
               const isAvail = f.status === 'available';
               const label = isAvail
                 ? `${f.icon || '🏟️'} ${fName(f)} — ${f.rate} ${t('perHour')}`
@@ -2900,7 +2881,7 @@ function bookingForm(preselectFacId) {
     },
     onSave(modalEl) {
       const fac = facById($('#b_fac').value);
-      if (!fac || fac.status !== 'available') { toast(t('underMaintenance')); return false; }
+      if (!fac || fac.status !== 'available' || CLOSED_FACILITIES.includes(fac.id)) { toast(t('underMaintenance')); return false; }
 
       const bDate = $('#b_date').value;
       const startT = $('#b_start').value;
@@ -4753,7 +4734,7 @@ function viewAdminRentals() {
       <h3 style="font-size:16px">${esc(t('facilityRentals'))}</h3>
       <div style="flex:1"></div>
       <button type="button" class="btn ok sm" id="btnAllSeparateRentals">${svg('download')}${esc(t('downloadAllSeparateRentals'))}</button>
-      <button type="button" class="btn accent sm" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>
+      ${canBook() ? `<button type="button" class="btn accent sm" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>` : ''}
     </div>
     ${facilitiesGridHtml(true)}
   </div>
@@ -4762,7 +4743,7 @@ function viewAdminRentals() {
     <div class="seg">${['pending', 'confirmed', 'cancelled', 'all'].map(f =>
       `<button class="${rentalFilter === f ? 'on' : ''}" data-bfilter="${f}">${esc(t(f))}${f === 'pending' && pendCount ? ' (' + pendCount + ')' : ''}</button>`).join('')}</div>
     <div style="flex:1"></div>
-    <button type="button" class="btn sm primary" data-book="facilities">${svg('plus')}${esc(t('bookFacility'))}</button>
+    ${canBook() ? `<button type="button" class="btn sm primary" data-book="facilities">${svg('plus')}${esc(t('bookFacility'))}</button>` : ''}
     <button type="button" class="btn sm" data-bsync="1">${svg('refresh')}${esc(t('sync'))}</button>
   </div>
 
@@ -5756,7 +5737,7 @@ function exportSingleFacilityFile(fid) {
 }
 
 function exportAllSeparateFacilityFiles() {
-  const facs = S.facilities || [];
+  const facs = facList();
   facs.forEach((f, idx) => {
     setTimeout(() => exportSingleFacilityFile(f.id), idx * 260);
   });
@@ -6070,9 +6051,9 @@ function adminActions() {
     case 'aprograms': return csvBtn + `<button class="btn primary" data-pedit="new">${svg('plus')}${esc(t('addProgram'))}</button>`;
     case 'members': return csvBtn + `<button class="btn primary" data-medit="new">${svg('plus')}${esc(t('addMember'))}</button>`;
     case 'schedule': return csvBtn + `<button class="btn primary" data-sedit="new">${svg('plus')}${esc(t('scheduleSession'))}</button>`;
-    case 'rentals': return `<button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>` + csvBtn;
+    case 'rentals': return (canBook() ? `<button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>` : '') + csvBtn;
     case 'requests': return `<button class="btn" data-sync="1">${svg('refresh')}${esc(t('sync'))}</button>` + csvBtn;
-    case 'dash': return `<button class="btn accent" data-qr="membership">${svg('qr')}${esc(t('membershipQr'))}</button><button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button><button class="btn primary" data-renew-modal="1">${svg('refresh')}${esc(t('renewById'))}</button>`;
+    case 'dash': return `<button class="btn accent" data-qr="membership">${svg('qr')}${esc(t('membershipQr'))}</button>${canBook() ? `<button class="btn accent" data-qr="book:facilities">${svg('qr')}${esc(t('bookingQr'))}</button>` : ''}<button class="btn primary" data-renew-modal="1">${svg('refresh')}${esc(t('renewById'))}</button>`;
     case 'reports': return '';
     default: return '';
   }
@@ -6084,7 +6065,7 @@ function render() {
     const views = { dash: viewDash, aprograms: viewAdminPrograms, rentals: viewAdminRentals, schedule: viewAdminSchedule, members: viewMembers, requests: viewRequests, reports: viewReports, settings: viewSettings };
     app.innerHTML = shellAdmin((views[page] || viewDash)(), adminTitle(), adminSub(), adminActions());
   } else {
-    const views = { home: viewHome, programs: viewPrograms, rentals: viewPublicRentals, schedule: viewSchedule, about: viewAbout };
+    const views = { home: viewHome, programs: viewPrograms, schedule: viewSchedule, about: viewAbout };
     app.innerHTML = shellPublic((views[page] || viewHome)());
   }
   renderBottomNav();
