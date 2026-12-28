@@ -1,7 +1,7 @@
 {
-  "name": "SAYC — Saumaisma & Aldaayen Youth Center",
+  "name": "SAYC — Saumaisma & Al-Daayen Youth Center",
   "short_name": "SAYC",
-  "description": "Members, events, attendance and accounts for Saumaisma & Aldaayen Youth Center.",
+  "description": "Members, events, attendance and accounts for Saumaisma & Al-Daayen Youth Center.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
