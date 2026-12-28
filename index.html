@@ -975,7 +975,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -984,7 +984,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1062,29 +1062,29 @@ const catIcon = id => (fieldById(id) || {}).icon || '🏅';
 /* --------------------------------- program seed -------------------------- */
 const PROGRAM_SEED = [
   { name: 'Football', nameAr: 'كرة القدم', icon: '⚽', color: '#2E9E5B', cat: 'ballGames',
-    venue: 'Main pitch', ageGroup: '10 – 39', capacity: 40 },
+    venue: 'Main pitch', ageGroup: '15 – 39', capacity: 40 },
   { name: 'Archery', nameAr: 'الرماية', icon: '🏹', color: '#B4622E', cat: 'archery',
-    venue: 'Archery range', ageGroup: '10 – 39', capacity: 16 },
+    venue: 'Archery range', ageGroup: '15 – 39', capacity: 16 },
   { name: 'Volleyball', nameAr: 'الكرة الطائرة', icon: '🏐', color: '#E0A020', cat: 'ballGames',
-    venue: 'Indoor court', ageGroup: '10 – 39', capacity: 24 },
+    venue: 'Indoor court', ageGroup: '15 – 39', capacity: 24 },
   { name: 'Swimming', nameAr: 'السباحة', icon: '🏊', color: '#1B9AD1', cat: 'water',
-    venue: 'Swimming pool', ageGroup: '10 – 39', capacity: 20 },
+    venue: 'Swimming pool', ageGroup: '15 – 39', capacity: 20 },
   { name: 'Gym', nameAr: 'صالة اللياقة', icon: '🏋️', color: '#5B6B7A', cat: 'fitness',
-    venue: 'Fitness hall', ageGroup: '10 – 39', capacity: 30 },
+    venue: 'Fitness hall', ageGroup: '15 – 39', capacity: 30 },
   { name: 'Basketball', nameAr: 'كرة السلة', icon: '🏀', color: '#D2662A', cat: 'ballGames',
-    venue: 'Indoor court', ageGroup: '10 – 39', capacity: 24 },
+    venue: 'Indoor court', ageGroup: '15 – 39', capacity: 24 },
   { name: 'Workshops', nameAr: 'ورش عمل', icon: '🛠️', color: '#7A5BC0', cat: 'selfDev',
-    venue: 'Activity room', ageGroup: '10 – 39', capacity: 25 },
+    venue: 'Activity room', ageGroup: '15 – 39', capacity: 25 },
   { name: 'Table Tennis', nameAr: 'تنس الطاولة', icon: '🏓', color: '#1F9D6B', cat: 'ballGames',
-    venue: 'Games room', ageGroup: '10 – 39', capacity: 12 },
+    venue: 'Games room', ageGroup: '15 – 39', capacity: 12 },
   { name: 'Tennis', nameAr: 'التنس', icon: '🎾', color: '#8FA61E', cat: 'ballGames',
-    venue: 'Tennis court', ageGroup: '10 – 39', capacity: 12 },
+    venue: 'Tennis court', ageGroup: '15 – 39', capacity: 12 },
   { name: 'Chess', nameAr: 'الشطرنج', icon: '♟️', color: '#46586B', cat: 'mindGames',
-    venue: 'Games room', ageGroup: '10 – 39', capacity: 20 },
+    venue: 'Games room', ageGroup: '15 – 39', capacity: 20 },
   { name: 'Learn Quran', nameAr: 'تحفيظ القرآن', icon: '📖', color: '#1B7FB8', cat: 'religious',
-    venue: 'Hall B', ageGroup: '10 – 39', capacity: 40 },
+    venue: 'Hall B', ageGroup: '15 – 39', capacity: 40 },
   { name: 'Muay Thai', nameAr: 'الملاكمة التايلاندية', icon: '🥊', color: '#C0392B', cat: 'combat',
-    venue: 'Martial arts hall', ageGroup: '10 – 39', capacity: 20 },
+    venue: 'Martial arts hall', ageGroup: '15 – 39', capacity: 20 },
 ];
 const makePrograms = () => PROGRAM_SEED.map(p => ({
   id: uid(), name: p.name, nameAr: p.nameAr, icon: p.icon, color: p.color, cat: p.cat,
@@ -1155,7 +1155,7 @@ const DEFAULTS = () => ({
     centerName: 'Saumaisma & Al-Daayen Youth Center',
     centerNameAr: 'مركز شباب سميسمة والظعاين',
     phone: '', email: '', address: 'Al Daayen, Qatar',
-    about: '', aboutAr: '', minAge: 10, maxAge: 39, publicUrl: ''
+    about: '', aboutAr: '', minAge: 15, maxAge: 39, publicUrl: ''
   },
   programs: [], members: [], registrations: [], sessions: [], announcements: [],
   facilities: [], bookings: [], seq: { member: 1, booking: 1 }
@@ -2091,11 +2091,12 @@ const activePrograms = () => S.programs.filter(p => p.active !== false);
 const enrolledIn = pid => S.members.filter(m => (m.programs || []).includes(pid));
 const pName = p => (S.settings.lang === 'ar' && p.nameAr) ? p.nameAr : p.name;
 const pendingRegs = () => S.registrations.filter(r => r.status === 'pending');
-const ageRange = () => (S.settings.minAge || 10) + ' – ' + (S.settings.maxAge || 39);
+const AGE_MIN = 15, AGE_MAX = 39; // one age rule for the center and every program
+const ageRange = () => AGE_MIN + ' – ' + AGE_MAX;
 function ageAllowed(dob) {
   const a = age(dob);
   if (a === null) return true;
-  return a >= (+S.settings.minAge || 0) && a <= (+S.settings.maxAge || 200);
+  return a >= AGE_MIN && a <= AGE_MAX;
 }
 
 const sessKey = s => (s.date || '') + 'T' + (s.from || '00:00');
@@ -2177,7 +2178,6 @@ const ADM_PAGES = [
   { id: 'dash', key: 'dashboard', icon: 'dashboard' },
   { id: 'aprograms', key: 'programs', icon: 'grid' },
   { id: 'members', key: 'members', icon: 'members' },
-  { id: 'rentals', key: 'rentals', icon: 'calendar' },
   { id: 'schedule', key: 'schedule', icon: 'clock' },
   { id: 'requests', key: 'requests', icon: 'inbox' },
   { id: 'reports', key: 'reports', icon: 'report' },
@@ -2449,7 +2449,7 @@ function programTile(p) {
     <div class="pbody">
       <div><div class="pn">${esc(pName(p))}</div>
       <div class="pa">${esc(S.settings.lang === 'ar' ? p.name : (p.nameAr || ''))}</div></div>
-      <div class="pm"><span>${esc(p.ageGroup || t('openToAll'))}</span>
+      <div class="pm"><span>${esc(ageRange())}</span>
         ${seatText(p) ? `<span>· ${esc(seatText(p))}</span>` : ''}
         ${p.isPublic ? `<span class="chip g" style="padding:1px 7px;font-size:10.5px">${esc(t('publicNoMembershipBadge'))}</span>` : ''}</div>
     </div>
@@ -2525,8 +2525,8 @@ function viewAbout() {
   return `<div class="card" style="max-width:640px;margin:0 auto">
     <div class="card-b" style="text-align:center;padding:30px 22px">
       <img src="${LOGO}" alt="SAYC" style="width:110px;height:110px;object-fit:contain;border-radius:22px;background:#fff;padding:6px;box-shadow:var(--shadow)">
-      <h2 style="font-size:21px;margin-top:16px">${esc(s.centerName)}</h2>
-      <div dir="rtl" style="color:var(--text-2);font-size:16px;margin-top:3px">${esc(s.centerNameAr)}</div>
+      <h2 dir="rtl" style="font-size:22px;margin-top:16px">${esc(s.centerNameAr)}</h2>
+      <div style="color:var(--text-2);font-size:15px;margin-top:3px">${esc(s.centerName)}</div>
       ${(S.settings.lang === 'ar' ? s.aboutAr : s.about) ? `<p style="color:var(--text-2);margin-top:14px">${esc(S.settings.lang === 'ar' ? s.aboutAr : s.about)}</p>` : ''}
       <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px">
         <span class="chip b">${activePrograms().length} ${esc(t('programs'))}</span>
@@ -2537,8 +2537,8 @@ function viewAbout() {
     <div class="card-b" style="border-top:1px solid var(--line-2)">
       <h3 style="font-size:14px;color:var(--text-2);margin-bottom:6px">${esc(t('contact'))}</h3>
       ${row('pin', t('address'), s.address)}
-      ${row('user', t('phone'), s.phone)}
-      ${row('inbox', t('email'), s.email)}
+      ${row('user', t('phone'), s.phone || '—')}
+      ${row('inbox', t('email'), s.email || '—')}
       ${admin && !s.phone && !s.email ? `<div style="color:var(--text-3);font-size:13.5px;padding-top:8px">${esc(t('noDataSub'))}</div>` : ''}
     </div>
   </div>`;
@@ -2572,7 +2572,7 @@ function programDetail(id) {
         ${p.gallery.map((g, i) => `<div class="gthumb" style="background-image:url('${g}')" data-lightbox="${p.id}:${i}"></div>`).join('')}</div>` : ''}
       ${row(t('upcomingSessions'), upcomingList(p.id, 5))}
       ${row(t('venue'), esc(vName(p.venue)))}
-      ${row(t('ageGroup'), esc(p.ageGroup))}
+      ${row(t('ageGroup'), `<bdi dir="ltr">${esc(ageRange())}</bdi>`)}
       ${row(t('coach'), esc(p.coach) + (p.coachPhone ? ` <span style="color:var(--text-3);font-weight:500;direction:ltr">· ${esc(p.coachPhone)}</span>` : ''))}
       ${row(t('capacity'), cap ? cap + ' ' + t('spots') : '')}
       <button class="btn primary block lg" style="margin-top:20px" data-join="${p.id}" ${left !== null && left <= 0 ? 'disabled' : ''}>
@@ -2791,12 +2791,26 @@ function joinForm(id) {
         render();
       };
 
+      // one request per program for each Qatar ID, whatever its status
+      const sameRequest = r => String(r.qid || '') === qid && (isMembership ? r.type === 'membership' : (r.type !== 'membership' && r.programId === p.id));
+      const refuse = () => {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('submit'); }
+        closeModal();
+        setTimeout(() => openModal({
+          narrow: true, saveLabel: null, title: 'تنبيه · Notice',
+          body: `<div style="text-align:center;padding:10px 4px;line-height:1.7">
+            <p dir="rtl" style="font-size:17px;font-weight:800;margin:0 0 10px">${esc(I18N.ar.alreadyRequested)}</p>
+            <p dir="ltr" style="color:var(--text-2);margin:0">${esc(I18N.en.alreadyRequested)}</p></div>`
+        }), 60);
+      };
+      if (S.registrations.some(sameRequest)) { refuse(); return false; }
+
       if (sb) {
         (async () => {
           try {
             // Check duplicate QID in Supabase for membership
             if (isMembership) {
-              const dupCheck = await sb.from('registrations').select('id,member_code,status').eq('qid', qid).neq('status', 'rejected').limit(1);
+              const dupCheck = await sb.from('registrations').select('id,member_code,status').eq('qid', qid).eq('type', 'membership').limit(1);
               if (!dupCheck.error && Array.isArray(dupCheck.data) && dupCheck.data.length > 0) {
                 if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('submit'); }
                 const codeHint = dupCheck.data[0].member_code ? ` (${dupCheck.data[0].member_code})` : '';
@@ -2807,13 +2821,6 @@ function joinForm(id) {
 
             const alsoMemb = (!isMembership && $('#j_alsoMembership') && $('#j_alsoMembership').checked);
             const payloadsToInsert = [fullPayload];
-            if (alsoMemb) {
-              payloadsToInsert.push(Object.assign({}, fullPayload, {
-                type: 'membership',
-                program_id: null,
-                program_name: 'Club Membership'
-              }));
-            }
             let res = await sb.from('registrations').insert(payloadsToInsert);
             if (res.error) {
               const msg = String(res.error.message || '');
@@ -2825,10 +2832,13 @@ function joinForm(id) {
               }
             }
             if (res.error) {
+              if (res.error.code === '23505' || /duplicate/i.test(res.error.message || '')) { refuse(); return; }
               if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('submit'); }
               toast('Error: ' + (res.error.message || 'Could not submit'));
               return;
             }
+            // sent separately: an earlier membership request must not block the program request
+            if (alsoMemb) await sb.from('registrations').insert([Object.assign({}, fullPayload, { type: 'membership', program_id: null, program_name: 'Club Membership' })]);
             if (admin) syncRegistrations(false);
             showDone();
           } catch (_) {
@@ -3336,32 +3346,31 @@ function programForm(id) {
       </div>
       <div id="progPosterScanStatus" style="margin-bottom:10px"></div>
       <div class="fgrid">
-      <div class="field"><label>${esc(t('programName'))}</label><input type="text" id="p_name" value="${esc(p.name)}"></div>
-      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('nameEither'))}</div>
-      <div class="field"><label>${esc(t('nameAr'))}</label><input type="text" id="p_nameAr" dir="rtl" value="${esc(p.nameAr)}"></div>
-      <div class="field"><label>${esc(t('field'))} *</label><select id="p_cat">${FIELDS.map(f => `<option value="${f.id}" ${p.cat === f.id ? 'selected' : ''}>${f.icon} ${esc(S.settings.lang === 'ar' ? f.ar : f.en)}</option>`).join('')}</select></div>
-      <div class="field"><label>${esc(t('status'))}</label><select id="p_active">${selectOpts(['true', 'false'], String(p.active !== false), v => v === 'true' ? t('active') : t('inactive'))}</select></div>
-      <div class="field full"><label>${esc(t('programAccessType'))}</label>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field"><label><bdi>اسم البرنامج (بالعربية)</bdi> · <bdi>Program name (Arabic)</bdi></label><input type="text" id="p_nameAr" dir="rtl" value="${esc(p.nameAr)}"></div>
+      <div class="field"><label><bdi>اسم البرنامج (بالإنجليزية)</bdi> · <bdi>Program name (English)</bdi></label><input type="text" id="p_name" dir="ltr" value="${esc(p.name)}"></div>
+      <div class="field"><label>${bl('field')} *</label><select id="p_cat">${FIELDS.map(f => `<option value="${f.id}" ${p.cat === f.id ? 'selected' : ''}>${f.icon} ${esc(S.settings.lang === 'ar' ? f.ar : f.en)}</option>`).join('')}</select></div>
+      <div class="field"><label>${bl('status')}</label><select id="p_active">${selectOpts(['true', 'false'], String(p.active !== false), v => v === 'true' ? t('active') : t('inactive'))}</select></div>
+      <div class="field full"><label>${bl('programAccessType')}</label>
         <select id="p_isPublic">
           <option value="false" ${p.isPublic ? '' : 'selected'}>${esc(t('memberProgramOption'))}</option>
           <option value="true" ${p.isPublic ? 'selected' : ''}>${esc(t('publicProgramOption'))}</option>
         </select>
       </div>
-      <div class="field"><label>${esc(t('venue'))}</label><input type="text" id="p_venue" value="${esc(p.venue)}"></div>
-      <div class="field"><label>${esc(t('ageGroup'))}</label><input type="text" id="p_age" value="${esc(p.ageGroup)}" placeholder="8 – 25"></div>
-      <div class="field"><label>${esc(t('coach'))}</label><input type="text" id="p_coach" value="${esc(p.coach)}"></div>
-      <div class="field"><label>${esc(t('coach'))} · ${esc(t('phone'))}</label><input type="tel" id="p_coachPhone" dir="ltr" value="${esc(p.coachPhone)}"></div>
-      <div class="field"><label>${esc(t('capacity'))}</label><input type="number" id="p_capacity" min="0" value="${esc(p.capacity)}"></div>
-      <div class="field"><label>${esc(t('color'))}</label><input type="color" id="p_color" value="${esc(p.color)}" style="height:38px;padding:3px"></div>
-      <div class="field full"><label>${esc(t('icon'))}</label>
+      <div class="field"><label>${bl('venue')}</label><input type="text" id="p_venue" value="${esc(p.venue)}"></div>
+      <div class="field"><label>${bl('coach')}</label><input type="text" id="p_coach" value="${esc(p.coach)}"></div>
+      <div class="field"><label>${bl('coach')} · ${bl('phone')}</label><input type="tel" id="p_coachPhone" dir="ltr" value="${esc(p.coachPhone)}"></div>
+      <div class="field"><label>${bl('capacity')}</label><input type="number" id="p_capacity" min="0" value="${esc(p.capacity)}"></div>
+      <div class="field"><label>${bl('color')}</label><input type="color" id="p_color" value="${esc(p.color)}" style="height:38px;padding:3px"></div>
+      <div class="field full"><label>${bl('icon')}</label>
         <div style="display:flex;gap:8px;align-items:center">
           <input type="text" id="p_icon" value="${esc(p.icon)}" style="width:64px;text-align:center;font-size:20px">
           <div style="flex:1;display:flex;gap:3px;flex-wrap:wrap;max-height:76px;overflow:auto">
             ${EMOJIS.map(e => `<button type="button" class="btn sm ghost" data-emoji="${e}" style="font-size:18px;padding:2px 6px">${e}</button>`).join('')}
           </div></div></div>
-      <div class="field full"><label>${esc(t('description'))}</label><textarea id="p_desc">${esc(p.desc)}</textarea></div>
-      <div class="field full"><label>${esc(t('coverPhoto'))}</label><div id="coverBox"></div></div>
-      <div class="field full"><label>${esc(t('gallery'))}</label><div id="galBox"></div>
+      <div class="field full"><label>${bl('description')}</label><textarea id="p_desc">${esc(p.desc)}</textarea></div>
+      <div class="field full"><label>${bl('coverPhoto')}</label><div id="coverBox"></div></div>
+      <div class="field full"><label>${bl('gallery')}</label><div id="galBox"></div>
         <div style="font-size:12px;color:var(--text-3);margin-top:5px">${esc(t('photoTip'))}</div></div>
       ${id !== 'new' ? `<div class="field full" style="border-top:1px solid var(--line-2);padding-top:12px;margin-top:4px">
         <button type="button" class="btn danger" data-pdel="${esc(p.id)}">${svg('trash')}${esc(t('del'))} ${esc(p.name)}</button>
@@ -3423,7 +3432,6 @@ function programForm(id) {
               if (info.nameAr && $('#p_nameAr', root)) $('#p_nameAr', root).value = info.nameAr;
               if (info.cat && $('#p_cat', root)) $('#p_cat', root).value = info.cat;
               if (info.venue) $('#p_venue', root).value = info.venue;
-              if (info.ageGroup) $('#p_age', root).value = info.ageGroup;
               if (info.capacity) $('#p_capacity', root).value = info.capacity;
               if (info.coach) $('#p_coach', root).value = info.coach;
               if (info.desc && !$('#p_desc', root).value.trim()) $('#p_desc', root).value = info.desc;
@@ -3446,7 +3454,7 @@ function programForm(id) {
         icon: $('#p_icon').value.trim() || '🏅', color: $('#p_color').value,
         cat: $('#p_cat').value, active: $('#p_active').value === 'true',
         isPublic: ($('#p_isPublic') ? $('#p_isPublic').value === 'true' : false),
-        venue: $('#p_venue').value.trim(), ageGroup: $('#p_age').value.trim(),
+        venue: $('#p_venue').value.trim(), ageGroup: ageRange(),
         coach: $('#p_coach').value.trim(), coachPhone: $('#p_coachPhone').value.trim(),
         capacity: $('#p_capacity').value, desc: $('#p_desc').value.trim()
       };
@@ -3591,7 +3599,7 @@ function viewMembers() {
 
   return `
   <div class="toolbar" style="margin-bottom:10px">
-    <div class="search">${svg('search')}<input type="text" id="mq" placeholder="${esc(t('name'))} / ID / QID…" value="${esc(memberFilter.q)}"></div>
+    <div class="search">${svg('search')}<input type="text" id="mq" placeholder="${esc(t('fullName'))} / ID / QID…" value="${esc(memberFilter.q)}"></div>
     <select id="mstatus" style="width:auto">
       <option value="all">${esc(t('status'))}: ${esc(t('all'))}</option>
       <option value="active" ${memberFilter.status === 'active' ? 'selected' : ''}>${esc(t('active'))} (${esc(t('validActive'))})</option>
@@ -3653,7 +3661,7 @@ function viewMembers() {
     }).join('')}</div>
     <table class="desk-table"><thead><tr>
       <th style="width:38px"><input type="checkbox" id="mSelectAllDesk" ${allFilteredSelected ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--blue);cursor:pointer"></th>
-      <th>${esc(t('name'))}</th><th>${esc(t('code'))}</th><th>${esc(t('qid'))}</th><th>${esc(t('age'))}</th><th>${esc(t('country'))}</th><th>${esc(t('memberPrograms'))}</th>
+      <th>${esc(t('fullName'))}</th><th>${esc(t('code'))}</th><th>${esc(t('qid'))}</th><th>${esc(t('age'))}</th><th>${esc(t('country'))}</th><th>${esc(t('memberPrograms'))}</th>
       <th>${esc(t('status'))}</th><th></th></tr></thead>
     <tbody>${list.map(m => {
       const v = memberValidity(m);
@@ -3705,7 +3713,7 @@ function printSelectedMembers() {
   if (memberFilter.status !== 'all') filterBits.push(`${t('status')}: ${t(memberFilter.status === 'active' ? 'validActive' : memberFilter.status)}`);
   if (memberFilter.country !== 'all') filterBits.push(`${t('country')}: ${memberFilter.country}`);
   if (memberFilter.ageMin !== '' || memberFilter.ageMax !== '') {
-    filterBits.push(`${t('age')}: ${memberFilter.ageMin || '10'} – ${memberFilter.ageMax || '39'}`);
+    filterBits.push(`${t('age')}: ${memberFilter.ageMin || AGE_MIN} – ${memberFilter.ageMax || AGE_MAX}`);
   }
   if (memberFilter.prog !== 'all') {
     const pr = progById(memberFilter.prog);
@@ -3760,7 +3768,7 @@ function printSelectedMembers() {
           <tr style="background:#1B7FB8;color:#fff">
             <th style="padding:8px 6px;border:1px solid #166B9C;text-align:center">#</th>
             <th style="padding:8px 8px;border:1px solid #166B9C;text-align:start">${esc(t('code'))}</th>
-            <th style="padding:8px 8px;border:1px solid #166B9C;text-align:start">${esc(t('name'))}</th>
+            <th style="padding:8px 8px;border:1px solid #166B9C;text-align:start">${esc(t('fullName'))}</th>
             <th style="padding:8px 8px;border:1px solid #166B9C;text-align:start">${esc(t('qid'))}</th>
             <th style="padding:8px 6px;border:1px solid #166B9C;text-align:center">${esc(t('age'))}</th>
             <th style="padding:8px 8px;border:1px solid #166B9C;text-align:start">${esc(t('country'))} / ${esc(t('place'))}</th>
@@ -4000,7 +4008,7 @@ function memberForm(id) {
       const nameAr = $('#m_nameAr').value.trim();
       const name = $('#m_name').value.trim() || nameAr;
       if (!name) { toast(t('required')); return false; }
-      if (!ageAllowed($('#m_dob').value) && !confirm(t('ageError') + ' ' + ageRange() + ' ' + t('ageErrorTail') + '. ' + t('save') + '?')) return false;
+      if ($('#m_dob').value && !ageAllowed($('#m_dob').value)) { toast(t('ageError') + ' ' + ageRange() + ' ' + t('ageErrorTail')); return false; }
       const joined = $('#m_joined').value || todayISO();
       const rec = {
         id: m.id || uid(), name, nameAr,
@@ -4269,7 +4277,7 @@ function viewRequests() {
         </div></div>`;
     }).join('')}</div>
     <table class="desk-table"><thead><tr>
-      <th>${esc(t('name'))}</th><th>${esc(t('program'))} / ${esc(t('clubMembership'))}</th><th>${esc(t('qid'))}</th>
+      <th>${esc(t('fullName'))}</th><th>${esc(t('program'))} / ${esc(t('clubMembership'))}</th><th>${esc(t('qid'))}</th>
       <th>${esc(t('place'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('status'))}</th><th></th></tr></thead>
     <tbody>${list.map(r => {
       return `<tr>
@@ -4414,8 +4422,7 @@ function buildCardData(m, regFallback) {
 
 function buildVerifyUrl(cData) {
   const base = getBasePublicUrl().trim().replace(/\/$/, '');
-  const sep = base.includes('?') ? '&' : '?';
-  return `${base}${sep}verify=${encodeURIComponent(cData.code)}&n=${encodeURIComponent(cData.name)}&q=${encodeURIComponent(cData.qid)}&iss=${encodeURIComponent(cData.issueISO)}&exp=${encodeURIComponent(cData.expiryISO)}`;
+  return `${base}${base.includes('?') ? '&' : '?'}verify=${encodeURIComponent(cData.code)}&exp=${encodeURIComponent(cData.expiryISO)}`;
 }
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -4567,10 +4574,7 @@ async function generateCardCanvas(cData) {
 // 85.6 x 54 mm at 300 dpi. The card and its QR carry only the last 4 digits of the QID.
 const ID_W = 1011, ID_H = 638;
 const maskedQid = q => { const d = String(q || '').replace(/\D/g, ''); return d.length >= 4 ? '•••• ' + d.slice(-4) : ''; };
-function idVerifyUrl(c) {
-  const base = getBasePublicUrl().trim().replace(/\/$/, '');
-  return `${base}${base.includes('?') ? '&' : '?'}verify=${encodeURIComponent(c.code)}&n=${encodeURIComponent(c.name)}&q=${encodeURIComponent(maskedQid(c.qid))}&exp=${encodeURIComponent(c.expiryISO)}`;
-}
+const idVerifyUrl = c => buildVerifyUrl(c);
 function idText(ctx, text, x, y, o) {
   let size = o.size;
   const font = () => `${o.weight || 700} ${size}px "Segoe UI", Tahoma, Arial, sans-serif`;
@@ -4749,7 +4753,7 @@ function showMemberCard(m, regFallback) {
         <div style="padding:16px 18px">
           <div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between">
             <div style="min-width:0;flex:1">
-              <div style="font-size:11px;color:var(--text-3);font-weight:700;text-transform:uppercase">${esc(t('name'))}</div>
+              <div style="font-size:11px;color:var(--text-3);font-weight:700;text-transform:uppercase">${bl('fullName')}</div>
               <div dir="auto" style="font-size:18px;font-weight:800;line-height:1.25;margin-top:2px">${esc(cardNames(cData).main)}</div>
               ${cardNames(cData).ar && cardNames(cData).en ? `<div style="font-size:14px;color:var(--blue);font-weight:650;margin-top:2px">${esc(cardNames(cData).en)}</div>` : ''}
             </div>
@@ -4883,8 +4887,9 @@ function showMemberCard(m, regFallback) {
 function showVerifyModal(params) {
   const code = (params.get('verify') || '').trim();
   const localM = S.members.find(m => String(m.code || '').toLowerCase() === code.toLowerCase());
-  const name = (localM && localM.name) || params.get('n') || 'Member';
-  const qid = (localM && localM.qid) || params.get('q') || '—';
+  // name and QID come only from this device's member list (signed-in admin), never from the link
+  const name = mName(localM);
+  const qid = (localM && localM.qid) || '';
   const issue = (localM && localM.joined) || params.get('iss') || '';
   const expiry = (localM && (localM.expiresAt || addOneYearISO(localM.joined))) || params.get('exp') || '';
   const photo = (localM && localM.photo) || '';
@@ -4899,10 +4904,10 @@ function showVerifyModal(params) {
         ${isExpired ? '✕ ' + esc(t('cardStatusExpired')) : '✓ ' + esc(t('cardStatusValid'))}
       </div>
       ${photo ? `<img src="${esc(photo)}" alt="" style="width:78px;height:102px;object-fit:cover;border-radius:12px;border:2px solid var(--blue);margin-bottom:10px">` : ''}
-      <div style="font-size:19px;font-weight:800">${esc(name)}</div>
+      ${name ? `<div style="font-size:19px;font-weight:800">${esc(name)}</div>` : ''}
       <div style="font-size:14px;color:var(--blue);font-weight:750;margin-top:2px">${esc(code)}</div>
       <div style="margin-top:14px;text-align:start;background:var(--surface-2);padding:12px 14px;border-radius:12px;font-size:13px;display:grid;gap:7px">
-        <div><span style="color:var(--text-3)">${esc(t('qid'))}:</span> <b dir="ltr">${esc(qid)}</b></div>
+        ${qid ? `<div><span style="color:var(--text-3)">${esc(t('qid'))}:</span> <b dir="ltr">${esc(qid)}</b></div>` : ''}
         ${issue ? `<div><span style="color:var(--text-3)">${esc(t('joined'))}:</span> <b>${esc(fmtDate(issue))}</b></div>` : ''}
         ${expiry ? `<div><span style="color:var(--text-3)">${esc(t('validUntil'))}:</span> <b style="color:${isExpired ? 'var(--red)' : 'var(--green)'}">${esc(fmtDate(expiry))}</b></div>` : ''}
         <div><span style="color:var(--text-3)">Center:</span> <b>${esc(S.settings.centerName)}</b></div>
@@ -5168,7 +5173,7 @@ async function generateBookingPassCanvas(b) {
   const qrHost = document.createElement('div');
   if (typeof QRCode === 'function') {
     new QRCode(qrHost, {
-      text: `SAYC BOOKING | Ref: ${b.ref} | Facility: ${qrSafe((facById(b.facilityId) || {}).name || b.facilityId)} | Date: ${b.date} ${b.startTime}-${b.endTime} | QID: ${b.qid} | Total: ${b.totalQar} QAR`,
+      text: `SAYC BOOKING | Ref: ${b.ref} | Facility: ${qrSafe((facById(b.facilityId) || {}).name || b.facilityId)} | Date: ${b.date} ${b.startTime}-${b.endTime} | Total: ${b.totalQar} QAR`,
       width: 158,
       height: 158,
       colorDark: '#16232E',
@@ -5470,7 +5475,7 @@ function viewReports() {
 
   ${d.newMembers.length ? `<div class="card" style="margin-top:16px">
     <div class="card-h"><h3>${esc(t('newMembers'))}</h3><span class="chip b">${d.newMembers.length}</span></div>
-    <div class="tw"><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('code'))}</th>
+    <div class="tw"><table><thead><tr><th>${esc(t('fullName'))}</th><th>${esc(t('code'))}</th>
       <th>${esc(t('age'))}</th><th>${esc(t('memberPrograms'))}</th><th>${esc(t('joined'))}</th></tr></thead>
       <tbody>${d.newMembers.map(m => `<tr>
         <td><b>${esc(mName(m))}</b></td><td style="color:var(--text-2)">${esc(m.code || '')}</td>
@@ -5531,32 +5536,45 @@ function viewSettings() {
   const s = S.settings;
   return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
     <div class="card">
-      <div class="card-h"><h3>${esc(t('centerName'))}</h3></div>
+      <div class="card-h"><h3>${bl('centerName')}</h3></div>
       <div class="card-b" style="display:flex;flex-direction:column;gap:13px">
-        <div class="field"><label>${esc(t('centerName'))}</label><input type="text" id="s_center" value="${esc(s.centerName)}"></div>
-        <div class="field"><label>${esc(t('centerName'))} · ${esc(t('nameAr'))}</label><input type="text" id="s_centerAr" dir="rtl" value="${esc(s.centerNameAr)}"></div>
-        <div class="field"><label>${esc(t('phone'))}</label><input type="tel" id="s_phone" dir="ltr" value="${esc(s.phone)}"></div>
-        <div class="field"><label>${esc(t('email'))}</label><input type="email" id="s_email" dir="ltr" value="${esc(s.email)}"></div>
-        <div class="field"><label>${esc(t('address'))}</label><input type="text" id="s_address" value="${esc(s.address)}"></div>
-        <div class="field"><label>${esc(t('about'))}</label><textarea id="s_about">${esc(s.about)}</textarea></div>
-        <div class="field"><label>${esc(t('about'))} · ${esc(t('nameAr'))}</label><textarea id="s_aboutAr" dir="rtl">${esc(s.aboutAr)}</textarea></div>
+        <div class="field"><label><bdi>اسم المركز (بالعربية)</bdi> · <bdi>Center name (Arabic)</bdi></label><input type="text" id="s_centerAr" dir="rtl" value="${esc(s.centerNameAr)}"></div>
+        <div class="field"><label><bdi>اسم المركز (بالإنجليزية)</bdi> · <bdi>Center name (English)</bdi></label><input type="text" id="s_center" value="${esc(s.centerName)}"></div>
+        <div class="field"><label>${bl('phone')}</label><input type="tel" id="s_phone" dir="ltr" value="${esc(s.phone)}"></div>
+        <div class="field"><label>${bl('email')}</label><input type="email" id="s_email" dir="ltr" value="${esc(s.email)}"></div>
+        <div class="field"><label>${bl('address')}</label><input type="text" id="s_address" value="${esc(s.address)}"></div>
+        <div class="field"><label><bdi>عن المركز (بالعربية)</bdi> · <bdi>About (Arabic)</bdi></label><textarea id="s_aboutAr" dir="rtl">${esc(s.aboutAr)}</textarea></div>
+        <div class="field"><label><bdi>عن المركز (بالإنجليزية)</bdi> · <bdi>About (English)</bdi></label><textarea id="s_about">${esc(s.about)}</textarea></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>${esc(t('settings'))}</h3></div>
+      <div class="card-h"><h3><bdi>الصالة والمسبح</bdi> · <bdi>Gym &amp; Pool</bdi></h3></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
+        ${facList().map(f => `<div>
+          <div style="font-weight:750;margin-bottom:8px">${f.icon || ''} <bdi>${esc(f.nameAr || f.name)}</bdi>${f.nameAr ? ` · <bdi>${esc(f.name)}</bdi>` : ''}</div>
+          <div class="fgrid">
+            <div class="field"><label>${bl('facilityStatus')}</label>
+              <select data-fstatus="${esc(f.id)}">
+                <option value="available" ${f.status === 'available' ? 'selected' : ''}>${esc(I18N.ar.available)} · ${esc(I18N.en.available)}</option>
+                <option value="maintenance" ${f.status !== 'available' ? 'selected' : ''}>${esc(I18N.ar.underMaintenance)} · ${esc(I18N.en.underMaintenance)}</option>
+              </select></div>
+            <div class="field"><label>${bl('hourlyRate')}</label><input type="number" data-frate="${esc(f.id)}" min="0" step="10" value="${esc(f.rate || 0)}"></div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>${bl('settings')}</h3></div>
       <div class="card-b" style="display:flex;flex-direction:column;gap:13px">
-        <div class="field"><label>${esc(t('language'))}</label>
-          <select id="s_lang"><option value="en" ${s.lang === 'en' ? 'selected' : ''}>English</option>
-          <option value="ar" ${s.lang === 'ar' ? 'selected' : ''}>العربية</option></select></div>
-        <div class="field"><label>${esc(t('theme'))}</label>
+        <div class="field"><label>${bl('language')}</label>
+          <select id="s_lang"><option value="ar" ${s.lang === 'ar' ? 'selected' : ''}>العربية</option>
+          <option value="en" ${s.lang === 'en' ? 'selected' : ''}>English</option></select></div>
+        <div class="field"><label>${bl('theme')}</label>
           <select id="s_theme"><option value="light" ${s.theme === 'light' ? 'selected' : ''}>${esc(t('light'))}</option>
           <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>${esc(t('dark'))}</option></select></div>
-        <div class="fgrid">
-          <div class="field"><label>${esc(t('minAge'))}</label><input type="number" id="s_minAge" min="0" max="99" value="${esc(s.minAge)}"></div>
-          <div class="field"><label>${esc(t('maxAge'))}</label><input type="number" id="s_maxAge" min="0" max="99" value="${esc(s.maxAge)}"></div>
-        </div>
-        <div class="field"><label>${esc(t('websiteUrl'))}</label>
+        <div class="field"><label>${bl('websiteUrl')}</label>
           <input type="text" id="s_publicUrl" dir="ltr" value="${esc(s.publicUrl || '')}" placeholder="https://sayc-center.vercel.app">
           <div style="font-size:12px;color:var(--text-3)">${esc(t('websiteUrlHint'))}</div></div>
         ${adminUser ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--green-bg);color:var(--green);border-radius:11px;font-size:13px">
@@ -5587,7 +5605,6 @@ function viewSettings() {
           <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
             <button class="btn" id="btnDemo">${esc(t('demoData'))}</button>
             <button class="btn" id="btnResetProg">${esc(t('resetPrograms'))}</button>
-            <button class="btn danger" id="btnClear">${svg('trash')}${esc(t('clearData'))}</button>
           </div>
         </div>
       </div>
@@ -5975,7 +5992,7 @@ function downloadFullAnnualExcel() {
     ['=== SECTION 3: PROGRAMS & ACTIVITIES ==='],
     ['Program Name', 'Arabic Name', 'Category', 'Venue', 'Age Group', 'Coach', 'Capacity', 'Enrolled Count', 'Scheduled Sessions', 'Status'],
     ...S.programs.map(p => [
-      p.name || '', p.nameAr || '', catName(p.cat), p.venue || '', p.ageGroup || '',
+      p.name || '', p.nameAr || '', catName(p.cat), p.venue || '', ageRange(),
       p.coach || '', p.capacity || '', enrolledIn(p.id).length, upcomingSessions(p.id).length, p.active === false ? 'Inactive' : 'Active'
     ]),
     [],
@@ -6017,7 +6034,7 @@ function downloadFullDocumentationPackage() {
 
   const progRows = S.programs.map((p, idx) => `<tr>
     <td>${idx + 1}</td><td><b>${esc(p.name)}</b></td><td>${esc(catName(p.cat))}</td><td>${esc(p.venue || '—')}</td>
-    <td>${esc(p.ageGroup || '10 – 39')}</td><td>${enrolledIn(p.id).length} / ${esc(p.capacity || '—')}</td>
+    <td>${esc(ageRange())}</td><td>${enrolledIn(p.id).length} / ${esc(p.capacity || '—')}</td>
     <td>${p.active === false ? 'Inactive' : 'Active'}</td>
   </tr>`).join('');
 
@@ -6109,7 +6126,7 @@ function exportCurrentCsv() {
   } else if (page === 'aprograms') {
     download('sayc-programs-' + todayISO() + '.csv', csv([
       ['Program', 'Name (AR)', 'Category', 'Venue', 'Age group', 'Coach', 'Coach phone', 'Capacity', 'Enrolled', 'Upcoming sessions', 'Active'],
-      ...S.programs.map(p => [p.name, p.nameAr, catName(p.cat), p.venue, p.ageGroup, p.coach, p.coachPhone,
+      ...S.programs.map(p => [p.name, p.nameAr, catName(p.cat), p.venue, ageRange(), p.coach, p.coachPhone,
         p.capacity, enrolledIn(p.id).length, upcomingSessions(p.id).length, p.active === false ? 'No' : 'Yes'])
     ]), 'text/csv');
   } else if (page === 'schedule') {
@@ -6136,11 +6153,11 @@ function exportCurrentCsv() {
         (x.marks ? Math.round(x.present / x.marks * 100) + '%' : ''), enrolledIn(x.p.id).length]),
       [], [t('byField')], [t('field'), t('sessions'), t('present')],
       ...d.fields.map(x => [x.f.en, x.sessions, x.present]),
-      [], [t('members')], [t('name'), t('code'), t('attendanceMarks'), t('present'), t('rate')],
-      ...d.top.concat(d.low).map(x => [x.m.name, x.m.code || '', x.marks, x.present,
+      [], [t('members')], [t('fullName'), t('code'), t('attendanceMarks'), t('present'), t('rate')],
+      ...d.top.concat(d.low).map(x => [mName(x.m), x.m.code || '', x.marks, x.present,
         (x.marks ? Math.round(x.present / x.marks * 100) + '%' : '')]),
-      [], [t('newMembers')], [t('name'), t('code'), t('age'), t('joined'), t('memberPrograms')],
-      ...d.newMembers.map(m => [m.name, m.code || '', age(m.dob) ?? '', m.joined,
+      [], [t('newMembers')], [t('fullName'), t('code'), t('age'), t('joined'), t('memberPrograms')],
+      ...d.newMembers.map(m => [mName(m), m.code || '', age(m.dob) ?? '', m.joined,
         (m.programs || []).map(id => (progById(id) || {}).name).filter(Boolean).join(' | ')])
     ];
     download('sayc-report-' + d.from + '_' + d.to + '.csv', csv(rows), 'text/csv');
@@ -6162,13 +6179,13 @@ function exportCurrentCsv() {
 function loadDemoMembers() {
   if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
   const names = [
-    ['Ahmed Al-Kuwari', 'أحمد الكواري', 16], ['Mohammed Al-Sulaiti', 'محمد السليطي', 13],
+    ['Ahmed Al-Kuwari', 'أحمد الكواري', 16], ['Mohammed Al-Sulaiti', 'محمد السليطي', 19],
     ['Khalid Al-Marri', 'خالد المري', 15], ['Youssef Al-Naimi', 'يوسف النعيمي', 16],
-    ['Rashid Al-Dosari', 'راشد الدوسري', 11], ['Saeed Al-Hajri', 'سعيد الهاجري', 18],
-    ['Fatima Al-Attiyah', 'فاطمة العطية', 14], ['Noora Al-Thani', 'نورة آل ثاني', 12],
-    ['Hamad Al-Emadi', 'حمد العمادي', 17], ['Salem Al-Mannai', 'سالم المناعي', 10],
-    ['Abdulla Al-Ansari', 'عبدالله الأنصاري', 12], ['Maryam Al-Kubaisi', 'مريم الكبيسي', 15],
-    ['Jassim Al-Mohannadi', 'جاسم المهندي', 17], ['Ali Al-Sada', 'علي السادة', 13],
+    ['Rashid Al-Dosari', 'راشد الدوسري', 17], ['Saeed Al-Hajri', 'سعيد الهاجري', 18],
+    ['Fatima Al-Attiyah', 'فاطمة العطية', 20], ['Noora Al-Thani', 'نورة آل ثاني', 18],
+    ['Hamad Al-Emadi', 'حمد العمادي', 17], ['Salem Al-Mannai', 'سالم المناعي', 16],
+    ['Abdulla Al-Ansari', 'عبدالله الأنصاري', 18], ['Maryam Al-Kubaisi', 'مريم الكبيسي', 15],
+    ['Jassim Al-Mohannadi', 'جاسم المهندي', 17], ['Ali Al-Sada', 'علي السادة', 19],
   ];
   const yr = new Date().getFullYear();
   S.members = names.map((n, i) => ({
@@ -6269,7 +6286,7 @@ function render() {
   applyChrome();
   const app = $('#app');
   if (admin) {
-    const views = { dash: viewDash, aprograms: viewAdminPrograms, rentals: viewAdminRentals, schedule: viewAdminSchedule, members: viewMembers, requests: viewRequests, reports: viewReports, settings: viewSettings };
+    const views = { dash: viewDash, aprograms: viewAdminPrograms, schedule: viewAdminSchedule, members: viewMembers, requests: viewRequests, reports: viewReports, settings: viewSettings };
     app.innerHTML = shellAdmin((views[page] || viewDash)(), adminTitle(), adminSub(), adminActions());
   } else {
     const views = { home: viewHome, programs: viewPrograms, schedule: viewSchedule, about: viewAbout };
@@ -6322,25 +6339,19 @@ function wireView() {
   set('#s_phone', 'phone'); set('#s_email', 'email'); set('#s_address', 'address');
   set('#s_about', 'about'); set('#s_aboutAr', 'aboutAr');
   set('#s_publicUrl', 'publicUrl'); set('#s_lang', 'lang', 'ar'); set('#s_theme', 'theme', 'light');
-  bind('#s_minAge', 'change', e => { S.settings.minAge = +e.target.value || 0; save(); render(); });
-  bind('#s_maxAge', 'change', e => { S.settings.maxAge = +e.target.value || 99; save(); render(); });
 
   bind('#btnFullDocPack', 'click', downloadFullDocumentationPackage);
   bind('#btnFullExcelPack', 'click', downloadFullAnnualExcel);
   bind('#btnBackup', 'click', doBackup);
   bind('#btnRestore', 'click', doRestore);
   bind('#btnDemo', 'click', loadDemoMembers);
+  const setFac = (id, key, value) => { const f = (S.facilities || []).find(x => x.id === id); if (!f) return; f[key] = value; save(); toast(t('saved')); render(); };
+  $$('[data-fstatus]').forEach(el => el.addEventListener('change', e => setFac(el.dataset.fstatus, 'status', e.target.value)));
+  $$('[data-frate]').forEach(el => el.addEventListener('change', e => setFac(el.dataset.frate, 'rate', Number(e.target.value) || 0)));
   bind('#btnResetProg', 'click', () => {
     if (!confirm(t('restoreWarn'))) return;
     if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
     S.programs = makePrograms(); save(); render(); toast(t('saved'));
-  });
-  bind('#btnClear', 'click', () => {
-    if (!confirm(t('clearWarn'))) return;
-    if (sb && admin && syncBase && !confirm(t('onlineWarn'))) return;
-    const pin = S.settings.pin;
-    S = DEFAULTS(); S.settings.pin = pin; S.programs = makePrograms();
-    save(); render(); toast(t('deleted'));
   });
 }
 
