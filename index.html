@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -351,6 +351,9 @@ html[dir="rtl"] .toast{transform:translateX(50%)}
 @media print{
   .adm-logout-bar{display:none !important}
 }
+/* Arabic mode: phone numbers, emails, links and English text keep their reading order but sit on the right */
+html[dir="rtl"] [dir="ltr"], html[dir="rtl"] [dir="auto"], html[dir="rtl"] [style*="direction:ltr"]{text-align:right}
+html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="time"]{direction:rtl;text-align:right}
 </style>
 </head>
 <body>
@@ -3757,14 +3760,14 @@ function printSelectedMembers() {
       <div style="display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:3px solid #1B7FB8;margin-bottom:14px">
         <img src="${LOGO}" alt="SAYC" style="width:64px;height:64px;object-fit:contain;border-radius:12px">
         <div style="flex:1">
-          <div style="font-size:18px;font-weight:800;color:#0D4F76">${esc(S.settings.centerName)}</div>
-          <div dir="rtl" style="font-size:15px;font-weight:700;color:#1B7FB8">${esc(S.settings.centerNameAr)}</div>
-          <div style="font-size:12px;color:#5A6B7A">Ministry of Sports and Youth · State of Qatar</div>
+          <div style="font-size:18px;font-weight:800;color:#0D4F76">${esc(S.settings.centerNameAr)}</div>
+          <div style="font-size:15px;font-weight:700;color:#1B7FB8"><bdi>${esc(S.settings.centerName)}</bdi></div>
+          <div style="font-size:12px;color:#5A6B7A">${isAr() ? 'وزارة الرياضة والشباب · دولة قطر' : 'Ministry of Sports and Youth · State of Qatar'}</div>
         </div>
         <div style="text-align:end;font-size:12px;color:#5A6B7A">
           <div style="font-size:15px;font-weight:800;color:#16232E">${esc(t('memberRosterTitle'))}</div>
           <div>${esc(t('generatedOn'))}: <b>${esc(fmtDate(todayISO()))}</b></div>
-          <div>Total: <b>${membersList.length}</b> ${esc(t('members'))}</div>
+          <div>${isAr() ? 'المجموع' : 'Total'}: <b>${membersList.length}</b> ${esc(t('members'))}</div>
         </div>
       </div>
 
@@ -3793,13 +3796,13 @@ function printSelectedMembers() {
 
       <div style="display:flex;justify-content:space-between;margin-top:34px;padding-top:12px;font-size:12px;color:#5A6B7A">
         <div>${esc(t('supervisorSign'))}: ___________________________</div>
-        <div>Date / Stamp: _____________________</div>
+        <div>${isAr() ? 'التاريخ / الختم' : 'Date / Stamp'}: _____________________</div>
       </div>
     </div>`;
 
   const w = window.open('', '_blank', 'width=1024,height=780');
   if (w) {
-    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SAYC — ${esc(t('memberRosterTitle'))}</title>
+    w.document.write(`<!DOCTYPE html><html lang="${S.settings.lang}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>SAYC — ${esc(t('memberRosterTitle'))}</title>
       <style>
         body{margin:20px;background:#fff;color:#16232E}
         td,th{border:1px solid #D6E2EC;padding:7px 8px;vertical-align:top}
@@ -4811,7 +4814,7 @@ function showMemberCard(m, regFallback) {
           <div style="margin-top:14px;padding:12px 14px;background:var(--orange-3);border:1px solid rgba(241,134,26,.35);border-radius:12px">
             <div style="font-weight:750;font-size:12.5px;color:#C96508;margin-bottom:6px">📋 ${esc(t('rulesTitle'))}</div>
             <ol dir="rtl" style="margin:0;padding-inline-start:18px;font-size:12.5px;color:var(--text);line-height:1.6;text-align:right">
-              ${[1, 2, 3, 4, 5].map(n => `<li>${esc(I18N.ar['rule' + n])}<div dir="ltr" style="font-size:11.5px;color:var(--text-3);text-align:left">${esc(I18N.en['rule' + n])}</div></li>`).join('')}
+              ${[1, 2, 3, 4, 5].map(n => `<li>${esc(I18N.ar['rule' + n])}<div dir="ltr" style="font-size:11.5px;color:var(--text-3)">${esc(I18N.en['rule' + n])}</div></li>`).join('')}
             </ol>
           </div>
         </div>
@@ -4941,7 +4944,7 @@ function showVerifyModal(params) {
         ${qid ? `<div><span style="color:var(--text-3)">${esc(t('qid'))}:</span> <b dir="ltr">${esc(qid)}</b></div>` : ''}
         ${issue ? `<div><span style="color:var(--text-3)">${esc(t('joined'))}:</span> <b>${esc(fmtDate(issue))}</b></div>` : ''}
         ${expiry ? `<div><span style="color:var(--text-3)">${esc(t('validUntil'))}:</span> <b style="color:${isExpired ? 'var(--red)' : 'var(--green)'}">${esc(fmtDate(expiry))}</b></div>` : ''}
-        <div><span style="color:var(--text-3)">Center:</span> <b>${esc(S.settings.centerName)}</b></div>
+        <div><span style="color:var(--text-3)">${isAr() ? 'المركز' : 'Center'}:</span> <b><bdi>${esc(isAr() ? S.settings.centerNameAr : S.settings.centerName)}</bdi></b></div>
       </div>
     </div>`
   });
@@ -6050,6 +6053,7 @@ function downloadFullAnnualExcel() {
 
 function downloadFullDocumentationPackage() {
   const td = todayISO();
+  const L = (ar, en) => isAr() ? ar : en;
   const yr = new Date().getFullYear();
   const confRevenue = (S.bookings || []).filter(b => b.status === 'confirmed').reduce((s, b) => s + (Number(b.totalQar) || 0), 0);
 
@@ -6062,22 +6066,22 @@ function downloadFullDocumentationPackage() {
       <td>${esc([m.guardian, m.guardianPhone].filter(Boolean).join(' · ') || '—')}</td>
       <td>${esc(progs)}</td><td>${esc(fmtDate(m.joined))}</td><td>${esc(fmtDate(v.expiry))}</td><td>${esc(t(v.labelKey))}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="11">No members recorded</td></tr>';
+  }).join('') || `<tr><td colspan="11">${L('لا يوجد أعضاء', 'No members recorded')}</td></tr>`;
 
   const rentalRows = (S.bookings || []).map((b, idx) => `<tr>
     <td>${idx + 1}</td><td><b>${esc(b.ref)}</b></td><td>${esc(b.facilityName)}</td><td>${esc(fmtDate(b.date))}</td>
     <td>${esc(fmtTime(b.startTime))} – ${esc(fmtTime(b.endTime))} (${b.hours}h)</td><td><b>${b.totalQar} QAR</b></td>
     <td>${esc(b.name)}</td><td>${esc(b.qid)}</td><td>${esc(b.phone)}</td><td>${esc(t(b.status))}</td>
-  </tr>`).join('') || '<tr><td colspan="10">No facility bookings recorded</td></tr>';
+  </tr>`).join('') || `<tr><td colspan="10">${L('لا توجد حجوزات', 'No facility bookings recorded')}</td></tr>`;
 
   const progRows = S.programs.map((p, idx) => `<tr>
-    <td>${idx + 1}</td><td><b>${esc(p.name)}</b></td><td>${esc(catName(p.cat))}</td><td>${esc(p.venue || '—')}</td>
+    <td>${idx + 1}</td><td><b>${esc(pName(p))}</b></td><td>${esc(catName(p.cat))}</td><td>${esc(vName(p.venue) || '—')}</td>
     <td>${esc(ageRange())}</td><td>${enrolledIn(p.id).length} / ${esc(p.capacity || '—')}</td>
-    <td>${p.active === false ? 'Inactive' : 'Active'}</td>
+    <td>${esc(t(p.active === false ? 'inactive' : 'active'))}</td>
   </tr>`).join('');
 
   const archiveHtml = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>SAYC 1-Year Full Documentation Archive (${td})</title>
+<html lang="${S.settings.lang}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>SAYC 1-Year Full Documentation Archive (${td})</title>
 <style>
   body{font-family:"Segoe UI",Tahoma,sans-serif;color:#16232E;margin:28px;line-height:1.45}
   .head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1B7FB8;padding-bottom:14px;margin-bottom:20px}
@@ -6088,7 +6092,7 @@ function downloadFullDocumentationPackage() {
   .kpi{background:#F4F6F9;border:1px solid #DCE6EE;border-radius:10px;padding:10px 16px;min-width:140px}
   .kpi b{display:block;font-size:20px;color:#0D4F76}
   table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
-  th{background:#1B7FB8;color:#fff;text-align:left;padding:7px 8px;border:1px solid #166B9C}
+  th{background:#1B7FB8;color:#fff;text-align:start;padding:7px 8px;border:1px solid #166B9C}
   td{padding:6px 8px;border:1px solid #DCE6EE;vertical-align:top}
   tr:nth-child(even) td{background:#FAFBFC}
   @media print{body{margin:10mm}@page{size:A4 landscape;margin:10mm}}
@@ -6096,27 +6100,27 @@ function downloadFullDocumentationPackage() {
   <div class="head">
     <img src="${LOGO}" alt="SAYC">
     <div>
-      <h1 dir="rtl">${esc(S.settings.centerNameAr)} — الأرشيف الرسمي السنوي</h1>
-      <div>${esc(S.settings.centerName)} — 1-Year Official Documentation Archive</div>
-      <div dir="rtl">وزارة الرياضة والشباب · دولة قطر</div>
-      <div style="font-size:12px;color:#5A6B7A;margin-top:3px">Archive Date: <b>${esc(td)}</b> · Fiscal/Program Year: <b>${yr}</b></div>
+      <h1>${esc(S.settings.centerNameAr)} — الأرشيف الرسمي السنوي</h1>
+      <div><bdi>${esc(S.settings.centerName)}</bdi>${L('', ' — 1-Year Official Documentation Archive')}</div>
+      <div>${L('وزارة الرياضة والشباب · دولة قطر', 'Ministry of Sports and Youth · State of Qatar')}</div>
+      <div style="font-size:12px;color:#5A6B7A;margin-top:3px">${L('تاريخ الأرشيف', 'Archive Date')}: <b><bdi>${esc(td)}</bdi></b> · ${L('السنة', 'Fiscal/Program Year')}: <b>${yr}</b></div>
     </div>
   </div>
   <div class="kpis">
-    <div class="kpi"><span>Registered Members</span><b>${S.members.length}</b></div>
-    <div class="kpi"><span>Facility Bookings</span><b>${(S.bookings || []).length}</b></div>
-    <div class="kpi"><span>Confirmed Revenue</span><b>${confRevenue} QAR</b></div>
-    <div class="kpi"><span>Active Programs</span><b>${activePrograms().length}</b></div>
+    <div class="kpi"><span>${L('الأعضاء المسجلون', 'Registered Members')}</span><b>${S.members.length}</b></div>
+    <div class="kpi"><span>${L('حجوزات المرافق', 'Facility Bookings')}</span><b>${(S.bookings || []).length}</b></div>
+    <div class="kpi"><span>${L('الإيرادات المؤكدة', 'Confirmed Revenue')}</span><b>${confRevenue} QAR</b></div>
+    <div class="kpi"><span>${L('البرامج النشطة', 'Active Programs')}</span><b>${activePrograms().length}</b></div>
   </div>
-  <h2>1. Registered Members &amp; 1-Year Validity Roster (${S.members.length})</h2>
-  <table><thead><tr><th>#</th><th>Reg. ID</th><th>Full Name</th><th>Qatar ID</th><th>Country / Place</th><th>Mobile</th><th>Guardian</th><th>Programs</th><th>Issued</th><th>Valid Until</th><th>Status</th></tr></thead><tbody>${memberRows}</tbody></table>
-  <h2>2. Court &amp; Facility Rental Bookings (${(S.bookings || []).length})</h2>
-  <table><thead><tr><th>#</th><th>Ref</th><th>Facility</th><th>Date</th><th>Slot</th><th>Fee</th><th>Client Name</th><th>Qatar ID</th><th>Mobile</th><th>Status</th></tr></thead><tbody>${rentalRows}</tbody></table>
-  <h2>3. Youth Center Programs (${S.programs.length})</h2>
-  <table><thead><tr><th>#</th><th>Program</th><th>Field</th><th>Venue</th><th>Ages</th><th>Enrolled</th><th>Status</th></tr></thead><tbody>${progRows}</tbody></table>
+  <h2>1. ${L('الأعضاء المسجلون وصلاحية العضوية لسنة', 'Registered Members &amp; 1-Year Validity Roster')} (${S.members.length})</h2>
+  <table><thead><tr><th>#</th><th>${L('رقم التسجيل', 'Reg. ID')}</th><th>${L('الاسم الكامل', 'Full Name')}</th><th>${L('الرقم الشخصي', 'Qatar ID')}</th><th>${L('الدولة / المنطقة', 'Country / Place')}</th><th>${L('الجوال', 'Mobile')}</th><th>${L('ولي الأمر', 'Guardian')}</th><th>${L('البرامج', 'Programs')}</th><th>${L('تاريخ الإصدار', 'Issued')}</th><th>${L('صالحة لغاية', 'Valid Until')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${memberRows}</tbody></table>
+  <h2>2. ${L('حجوزات الملاعب والمرافق', 'Court &amp; Facility Rental Bookings')} (${(S.bookings || []).length})</h2>
+  <table><thead><tr><th>#</th><th>${L('المرجع', 'Ref')}</th><th>${L('المرفق', 'Facility')}</th><th>${L('التاريخ', 'Date')}</th><th>${L('الوقت', 'Slot')}</th><th>${L('الرسوم', 'Fee')}</th><th>${L('اسم العميل', 'Client Name')}</th><th>${L('الرقم الشخصي', 'Qatar ID')}</th><th>${L('الجوال', 'Mobile')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${rentalRows}</tbody></table>
+  <h2>3. ${L('برامج المركز', 'Youth Center Programs')} (${S.programs.length})</h2>
+  <table><thead><tr><th>#</th><th>${L('البرنامج', 'Program')}</th><th>${L('المجال', 'Field')}</th><th>${L('المكان', 'Venue')}</th><th>${L('الأعمار', 'Ages')}</th><th>${L('المسجلون', 'Enrolled')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${progRows}</tbody></table>
   <div style="margin-top:28px;font-size:12px;color:#5A6B7A;display:flex;justify-content:space-between">
-    <span>Activities Supervisor / IT Admin Signature: ________________________</span>
-    <span>Center Manager Approval: ________________________</span>
+    <span>${L('توقيع مشرف الأنشطة / مسؤول تقنية المعلومات', 'Activities Supervisor / IT Admin Signature')}: ________________________</span>
+    <span>${L('اعتماد مدير المركز', 'Center Manager Approval')}: ________________________</span>
   </div>
   <script id="sayc-raw-backup" type="application/json">${JSON.stringify(S).replace(/</g, '\u003c')}<\/script>
 </body></html>`;
