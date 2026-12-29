@@ -314,6 +314,25 @@ html[dir="rtl"] .toast{transform:translateX(50%)}
   .sline .tm{width:auto;flex:0 0 auto;font-size:12.5px}
   .sline{flex-wrap:wrap;gap:6px}
 }
+/* desktop: every column stays on screen, no sideways scrolling */
+@media screen and (max-width:1500px){ .rep-grid{grid-template-columns:minmax(0,1fr) !important} }
+.tw{container-type:inline-size}
+@media screen and (min-width:761px){
+  .tw th{padding:9px 7px;white-space:normal;letter-spacing:0}
+  .tw td{padding:9px 7px}
+  .desk-table{font-size:13px}
+  .desk-table .row-actions{flex-wrap:wrap;gap:3px}
+  .desk-table .row-actions .btn{padding:5px 7px}
+  .desk-table td:last-child{width:1%;min-width:118px}
+  .desk-table td:last-child:has([data-card]){min-width:170px}
+  .desk-table .btn[data-card]{font-size:0;gap:0}
+}
+/* when the space is too narrow for a table (small laptop, half window) show cards instead */
+@container (max-width:860px){
+  .desk-table{display:none}
+  .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+  .mlist .mrow{border-bottom:1px solid var(--line-2);align-items:flex-start}
+}
 #printSheet{display:none}
 @media print{
   body.printing-sheet > *:not(#printSheet){display:none !important}
@@ -354,6 +373,9 @@ html[dir="rtl"] .toast{transform:translateX(50%)}
 /* Arabic mode: phone numbers, emails, links and English text keep their reading order but sit on the right */
 html[dir="rtl"] [dir="ltr"], html[dir="rtl"] [dir="auto"], html[dir="rtl"] [style*="direction:ltr"]{text-align:right}
 html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="time"]{direction:rtl;text-align:right}
+.datewrap{position:relative;display:block}
+.datewrap input:invalid:not(:focus)::-webkit-datetime-edit{opacity:0}
+.datewrap:has(input:invalid:not(:focus))::after{content:attr(data-hint);position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none}
 </style>
 </head>
 <body>
@@ -380,7 +402,7 @@ const todayISO = () => localISO(new Date());
 const isAr = () => S.settings.lang === 'ar';
 const ph = (en, ar) => esc(isAr() ? ar : en);
 // registration forms show every label in both languages, Arabic first
-const bl = k => `<bdi>${esc(I18N.ar[k] || k)}</bdi> · <bdi>${esc(I18N.en[k] || k)}</bdi>`;
+const bl = k => `<bdi>${esc(I18N.ar[k] || k)}</bdi>&nbsp;· <bdi>${esc(I18N.en[k] || k)}</bdi>`;
 // Arabic name first wherever a person is shown; English only when there is no Arabic name
 const mName = m => (m && (m.nameAr || m.name)) || '';
 /* phone numbers and QIDs stay left-to-right inside Arabic text */
@@ -393,7 +415,7 @@ function fmtDate(iso, opts) {
   if (!iso) return '—';
   const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''));
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString(S.settings.lang === 'ar' ? 'ar-QA' : 'en-GB',
+  return d.toLocaleDateString(S.settings.lang === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB',
     opts || { day: '2-digit', month: 'short', year: 'numeric' });
 }
 function fmtTime(hhmm) {
@@ -583,7 +605,7 @@ const I18N = {
     summary: 'Summary', noDataRange: 'No activity in this period', scheduledCount: 'scheduled',
     announcements: 'Announcements', addAnnouncement: 'Add announcement', announcementTitle: 'Title',
     announcementBody: 'Message', pinned: 'Pinned', posted: 'Posted',
-    attendanceMarks: 'marks', absences: 'absences', enrolled2: 'Enrolled',
+    attendanceMarks: 'marks', absences: 'Absences', enrolled2: 'Enrolled',
     photos: 'Photos', coverPhoto: 'Cover photo', gallery: 'Gallery', addPhoto: 'Add photo',
     addPhotos: 'Add photos', removePhoto: 'Remove photo', uploadHint: 'Click to choose an image (JPG / PNG)',
     uploadHintMulti: 'Click to add one or more photos', photoTip: 'Photos are resized automatically to keep the app small.',
@@ -723,9 +745,9 @@ const I18N = {
     tooManyAttempts: 'Too many failed attempts. Please wait 30 seconds.',
     bookingConfirmedBanner: 'Booking Confirmed & Ready for Pass',
     fullDocBackup: 'Full 1-Year Documentation Backup',
-    fullDocBackupDesc: 'Download a complete documentation package (Members, 1-Year Cards, Facility Rentals & Programs) for annual auditing and safekeeping.',
+    fullDocBackupDesc: 'Download a complete documentation package (Members, 1-Year Cards & Programs) for annual auditing and safekeeping.',
     downloadFullDocPack: 'Download Full 1-Year Archive (.html + .json)',
-    downloadFullExcelPack: 'Export Full Annual Excel (.csv)',
+    downloadFullExcelPack: 'Export Full Annual Report (CSV)',
     scanProgramPoster: 'Scan Program Poster (Auto-Fill)',
     scanProgramPosterHint: 'Upload a program poster or flyer photo — title, venue, age group, capacity & details will auto-fill below.',
     scanningPoster: 'Reading program poster details…',
@@ -805,7 +827,7 @@ const I18N = {
     minAge: 'أقل عمر', maxAge: 'أعلى عمر', ageLimit: 'الأعمار المسموحة',
     allFields: 'كل المجالات', field: 'المجال', fields: 'المجالات', byField: 'حسب المجال',
     reports: 'التقارير', report: 'تقرير', period: 'الفترة', from: 'من', to: 'إلى',
-    thisMonth: 'هذا الشهر', lastMonth: 'الشهر الماضي', last3: 'آخر ٣ أشهر', thisYear: 'هذه السنة',
+    thisMonth: 'هذا الشهر', lastMonth: 'الشهر الماضي', last3: 'آخر 3 أشهر', thisYear: 'هذه السنة',
     customRange: 'مخصص', generatedOn: 'تاريخ الإصدار', printReport: 'طباعة / PDF',
     sessionsHeld: 'الحصص المنفذة', totalAttendance: 'سجلات الحضور', uniqueParticipants: 'المشاركون',
     newMembers: 'أعضاء جدد', newRequests: 'طلبات جديدة', byProgram: 'حسب البرنامج',
@@ -953,9 +975,9 @@ const I18N = {
     tooManyAttempts: 'محاولات كثيرة غير صحيحة. يرجى الانتظار 30 ثانية.',
     bookingConfirmedBanner: 'تم تأكيد الحجز وإصدار التصريح',
     fullDocBackup: 'النسخ الاحتياطي الشامل للتوثيق السنوي (1 سنة)',
-    fullDocBackupDesc: 'تحميل ملف توثيق كامل يشمل جميع الأعضاء، البطاقات السنوية، حجوزات الملاعب، والبرامج للأرشفة السنوية.',
+    fullDocBackupDesc: 'تحميل ملف توثيق كامل يشمل جميع الأعضاء، البطاقات السنوية، والبرامج للأرشفة السنوية.',
     downloadFullDocPack: 'تحميل ملف التوثيق السنوي الشامل',
-    downloadFullExcelPack: 'تصدير التقرير السنوي الشامل (Excel)',
+    downloadFullExcelPack: 'تصدير التقرير السنوي الشامل (CSV)',
     scanProgramPoster: 'مسح بوستر البرنامج (تعبئة تلقائية)',
     scanProgramPosterHint: 'ارفع صورة إعلان أو بوستر البرنامج لتعبئة الاسم والمكان والفئة العمرية والتفاصيل تلقائياً.',
     scanningPoster: 'جاري قراءة تفاصيل البوستر…',
@@ -980,7 +1002,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', upcomingChip: 'Upcoming', addToMembers: 'Add to members', notOnline: 'Online data is not loaded yet. Check the internet and try again.', delReqAndMember: 'Delete this request AND the member:', autoSaved: 'Changes are saved automatically', savedHereOnly: 'Saved on this device only. It could not be sent online.', loading: 'Loading…', noPendingSub: 'New requests from members will appear here.', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', upcomingChip: 'Upcoming', addToMembers: 'Add to members', notOnline: 'Online data is not loaded yet. Check the internet and try again.', delReqAndMember: 'Delete this request AND the member:', autoSaved: 'Changes are saved automatically', savedHereOnly: 'Saved on this device only. It could not be sent online.', loading: 'Loading…', noPendingSub: 'New requests from members will appear here.', titleEither: 'Enter the title in English or Arabic (at least one) *', joinDate: 'Join date', pickDate: 'Choose a date', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -989,7 +1011,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', upcomingChip: 'قادمة', addToMembers: 'إضافة إلى الأعضاء', notOnline: 'لم يتم تحميل البيانات من الإنترنت بعد. تحقق من الاتصال وحاول مرة أخرى.', delReqAndMember: 'حذف هذا الطلب وحذف العضو أيضاً:', autoSaved: 'تُحفظ التغييرات تلقائياً', savedHereOnly: 'تم الحفظ على هذا الجهاز فقط، ولم يُرسل إلى الإنترنت.', loading: 'جارٍ التحميل…', noPendingSub: 'تظهر هنا الطلبات الجديدة عند إرسالها.', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', upcomingChip: 'قادمة', addToMembers: 'إضافة إلى الأعضاء', notOnline: 'لم يتم تحميل البيانات من الإنترنت بعد. تحقق من الاتصال وحاول مرة أخرى.', delReqAndMember: 'حذف هذا الطلب وحذف العضو أيضاً:', autoSaved: 'تُحفظ التغييرات تلقائياً', savedHereOnly: 'تم الحفظ على هذا الجهاز فقط، ولم يُرسل إلى الإنترنت.', loading: 'جارٍ التحميل…', noPendingSub: 'تظهر هنا الطلبات الجديدة عند إرسالها.', titleEither: 'أدخل العنوان بالعربية أو بالإنجليزية (أحدهما على الأقل) *', joinDate: 'تاريخ الانضمام', pickDate: 'اختر التاريخ', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -1188,8 +1210,8 @@ const QATAR_PLACES = [
   'Doha', 'Al Wakrah', 'Al Rayyan', 'Al Shamal', 'Al Shahaniya', 'Dukhan', 'Mesaieed'
 ];
 function countryPlaceDatalists() {
-  return `<datalist id="dl_countries">${COUNTRIES_LIST.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-    <datalist id="dl_places">${QATAR_PLACES.map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
+  return `<datalist id="dl_countries">${COUNTRIES_LIST.map(c => `<option value="${esc(showPlace(c))}">`).join('')}</datalist>
+    <datalist id="dl_places">${QATAR_PLACES.map(p => `<option value="${esc(showPlace(p))}">`).join('')}</datalist>`;
 }
 function addOneYearISO(iso) {
   const base = iso ? new Date(iso + 'T00:00:00') : new Date();
@@ -2129,6 +2151,11 @@ function sessionStats(s) {
   const present = r.filter(v => v === 'present' || v === 'late').length;
   return { present, total: r.length, pct: r.length ? Math.round(present / r.length * 100) : 0 };
 }
+function attendanceCount() {
+  let p = 0, tot = 0;
+  for (const s of S.sessions) { const x = sessionStats(s); p += x.present; tot += x.total; }
+  return p + ' / ' + tot + ' ' + t('attendanceMarks');
+}
 function overallAttendance() {
   let p = 0, tot = 0;
   for (const s of S.sessions) { const x = sessionStats(s); p += x.present; tot += x.total; }
@@ -2613,13 +2640,13 @@ function joinForm(id) {
         <div id="memberQrScanStatus" style="margin-bottom:10px"></div>`}
       ${countryPlaceDatalists()}
       <div class="fgrid">
-      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('nameEither'))}</div>
       <div class="field full"><label>${bl('nameAr')}</label><input type="text" id="j_nameAr" dir="rtl" placeholder="مثال: محمد الكواري"></div>
       <div class="field full"><label>${bl('name')}</label><input type="text" id="j_name" dir="ltr" placeholder="e.g. Mohammed Al-Kuwari"></div>
       <div class="field"><label>${bl('qid')} *</label><input type="text" id="j_qid" dir="ltr" inputmode="numeric" maxlength="11" placeholder="289XXXXXXXX"></div>
       <div class="field"><label>${bl('phone')} *</label><input type="tel" id="j_phone" dir="ltr" placeholder="+974 55XX XXXX"></div>
-      <div class="field"><label>${bl('dob')} *<span style="color:var(--text-3);font-weight:500"> · ${bl('ageLimit')} <bdi dir="ltr">${esc(ageRange())}</bdi></span></label><input type="date" id="j_dob"></div>
-      <div class="field"><label>${bl('country')} *</label><input type="text" id="j_country" list="dl_countries" value="Qatar" placeholder="${ph('Qatar', 'قطر')}"></div>
+      <div class="field"><label>${bl('dob')} *<span style="color:var(--text-3);font-weight:500"> · ${bl('ageLimit')} <bdi dir="ltr">${esc(ageRange())}</bdi></span></label><span class="datewrap" data-hint="${esc(t('pickDate'))}"><input type="date" id="j_dob" required></span></div>
+      <div class="field"><label>${bl('country')} *</label><input type="text" id="j_country" list="dl_countries" value="${esc(showPlace('Qatar'))}" placeholder="${ph('Qatar', 'قطر')}"></div>
       <div class="field"><label>${bl('place')} *</label><input type="text" id="j_place" list="dl_places" placeholder="${ph('e.g. Semaisma / Al Daayen', 'مثال: سميسمة / الظعاين')}"></div>
       <div class="field"><label>${bl('gender')} *</label><select id="j_gender"><option value="">${esc(t('chooseGender'))}</option>${selectOpts(['male', 'female'], '')}</select></div>
       <div class="field"><label>${bl('email')}</label><input type="email" id="j_email" dir="ltr" placeholder="name@example.com"></div>
@@ -2689,8 +2716,8 @@ function joinForm(id) {
                 if (matchedM.qid) $('#j_qid', root).value = matchedM.qid;
                 if (matchedM.phone) $('#j_phone', root).value = matchedM.phone;
                 if (matchedM.dob) $('#j_dob', root).value = matchedM.dob;
-                if (matchedM.country) $('#j_country', root).value = matchedM.country;
-                if (matchedM.place) $('#j_place', root).value = matchedM.place;
+                if (matchedM.country) $('#j_country', root).value = showPlace(matchedM.country);
+                if (matchedM.place) $('#j_place', root).value = showPlace(matchedM.place);
                 if (matchedM.gender) $('#j_gender', root).value = matchedM.gender;
                 if (matchedM.email) $('#j_email', root).value = matchedM.email;
                 if (matchedM.guardian) $('#j_guardian', root).value = matchedM.guardian;
@@ -2711,7 +2738,7 @@ function joinForm(id) {
                 if (info.name) $(/[\u0600-\u06FF]/.test(info.name) ? '#j_nameAr' : '#j_name', root).value = info.name;
                 if (info.qid) $('#j_qid', root).value = info.qid;
                 const infC = inferCountryFromQid(info.qid);
-                if (infC) $('#j_country', root).value = infC;
+                if (infC) $('#j_country', root).value = showPlace(infC);
               }
               if (stBox) {
                 stBox.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);font-size:12.5px;font-weight:650">
@@ -2733,8 +2760,8 @@ function joinForm(id) {
       const name = $('#j_name').value.trim() || nameAr;
       const qid = $('#j_qid').value.replace(/\D/g, '').trim();
       const phone = $('#j_phone').value.trim();
-      const country = $('#j_country').value.trim();
-      const place = $('#j_place').value.trim();
+      const country = unPlace($('#j_country').value.trim());
+      const place = unPlace($('#j_place').value.trim());
       const dobv = $('#j_dob').value;
       const photo = (modalEl && modalEl._getPhoto) ? modalEl._getPhoto() : '';
 
@@ -2954,7 +2981,7 @@ function bookingForm(preselectFacId) {
         <div class="field"><label>${bl('qid')} *</label>
           <input type="text" id="b_qid" dir="ltr" inputmode="numeric" maxlength="11" placeholder="289XXXXXXXX">
         </div>
-        <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+        <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('nameEither'))}</div>
         <div class="field"><label>${bl('nameAr')}</label>
           <input type="text" id="b_nameAr" dir="rtl" placeholder="الاسم الكامل بالعربية">
         </div>
@@ -3215,7 +3242,7 @@ function viewDash() {
     ${statCard(t('programs'), progs.length, up.length + ' ' + t('upcomingCount'), 'grid', 'b')}
     ${statCard(t('members'), S.members.length, S.members.filter(m => memberValidity(m).status !== 'expired').length + ' ' + t('active'), 'members', 'g')}
     ${statCard(t('requests'), pend.length, t('pendingRequests'), 'inbox', pend.length ? 'o' : 'b')}
-    ${statCard(t('rate'), att === null ? '—' : att + '%', S.sessions.length + ' ' + t('sessions'), 'attendance', 'b')}
+    ${statCard(t('rate'), att === null ? '—' : att + '%', attendanceCount(), 'attendance', 'b')}
   </div>
 
   ${pend.length ? `<div class="card" style="margin-bottom:16px;border-color:var(--orange)">
@@ -3358,7 +3385,7 @@ function programForm(id) {
       </div>
       <div id="progPosterScanStatus" style="margin-bottom:10px"></div>
       <div class="fgrid">
-      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('nameEither'))}</div>
       <div class="field"><label><bdi>اسم البرنامج (بالعربية)</bdi> · <bdi>Program name (Arabic)</bdi></label><input type="text" id="p_nameAr" dir="rtl" value="${esc(p.nameAr)}"></div>
       <div class="field"><label><bdi>اسم البرنامج (بالإنجليزية)</bdi> · <bdi>Program name (English)</bdi></label><input type="text" id="p_name" dir="ltr" value="${esc(p.name)}"></div>
       <div class="field"><label>${bl('field')} *</label><select id="p_cat">${FIELDS.map(f => `<option value="${f.id}" ${p.cat === f.id ? 'selected' : ''}>${f.icon} ${esc(S.settings.lang === 'ar' ? f.ar : f.en)}</option>`).join('')}</select></div>
@@ -3369,7 +3396,7 @@ function programForm(id) {
           <option value="true" ${p.isPublic ? 'selected' : ''}>${esc(t('publicProgramOption'))}</option>
         </select>
       </div>
-      <div class="field"><label>${bl('venue')}</label><input type="text" id="p_venue" value="${esc(p.venue)}"></div>
+      <div class="field"><label>${bl('venue')}</label><input type="text" id="p_venue" value="${esc(vName(p.venue))}"></div>
       <div class="field"><label>${bl('coach')}</label><input type="text" id="p_coach" value="${esc(p.coach)}"></div>
       <div class="field"><label>${bl('coach')} · ${bl('phone')}</label><input type="tel" id="p_coachPhone" dir="ltr" value="${esc(p.coachPhone)}"></div>
       <div class="field"><label>${bl('capacity')}</label><input type="number" id="p_capacity" min="0" value="${esc(p.capacity)}"></div>
@@ -3466,7 +3493,7 @@ function programForm(id) {
         icon: $('#p_icon').value.trim() || '🏅', color: $('#p_color').value,
         cat: $('#p_cat').value, active: $('#p_active').value === 'true',
         isPublic: ($('#p_isPublic') ? $('#p_isPublic').value === 'true' : false),
-        venue: $('#p_venue').value.trim(), ageGroup: ageRange(),
+        venue: unVenue($('#p_venue').value.trim()), ageGroup: ageRange(),
         coach: $('#p_coach').value.trim(), coachPhone: $('#p_coachPhone').value.trim(),
         capacity: $('#p_capacity').value, desc: $('#p_desc').value.trim()
       };
@@ -3496,7 +3523,7 @@ function enrolModal(id) {
   openModal({
     title: pName(p) + ' — ' + t('enrolledMembers'),
     body: `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <div class="search" style="max-width:none;flex:1;min-width:180px">${svg('search')}<input type="text" id="enrq" placeholder="${esc(t('search'))} (Name / SAYC-0001 / QID)"></div>
+        <div class="search" style="max-width:none;flex:1;min-width:180px">${svg('search')}<input type="text" id="enrq" placeholder="${esc(t('search'))} (${ph('Name', 'الاسم')} / SAYC-0001 / ${ph('QID', 'الرقم الشخصي')})"></div>
         <button type="button" class="btn sm primary" id="btnEnrolScanQr">${svg('qr')}${esc(t('scanMemberQrEnroll'))}</button>
       </div>
       <div style="font-size:12.5px;color:var(--text-2);margin-bottom:4px"><span id="enrCount">${draft.size}</span> ${esc(t('enrolled'))}${+p.capacity ? ' / ' + p.capacity : ''}</div>
@@ -3614,7 +3641,7 @@ function viewMembers() {
     <div class="search">${svg('search')}<input type="text" id="mq" placeholder="${esc(t('fullName'))} / ID / QID…" value="${esc(memberFilter.q)}"></div>
     <select id="mstatus" style="width:auto">
       <option value="all">${esc(t('status'))}: ${esc(t('all'))}</option>
-      <option value="active" ${memberFilter.status === 'active' ? 'selected' : ''}>${esc(t('active'))} (${esc(t('validActive'))})</option>
+      <option value="active" ${memberFilter.status === 'active' ? 'selected' : ''}>${esc(t('active') === t('validActive') ? t('active') : t('active') + ' (' + t('validActive') + ')')}</option>
       <option value="inactive" ${memberFilter.status === 'inactive' ? 'selected' : ''}>${esc(t('inactive'))}</option>
       <option value="expiring" ${memberFilter.status === 'expiring' ? 'selected' : ''}>${esc(t('expiringSoon'))}</option>
       <option value="expired" ${memberFilter.status === 'expired' ? 'selected' : ''}>${esc(t('expired'))}</option>
@@ -3960,16 +3987,16 @@ function memberForm(id) {
     title: id === 'new' ? t('addMember') : t('edit'),
     body: `${countryPlaceDatalists()}
       <div class="fgrid">
-      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('nameEither'))}</div>
       <div class="field full"><label>${bl('nameAr')}</label><input type="text" id="m_nameAr" dir="rtl" value="${esc(m.nameAr || (hasAr(m.name) ? m.name : ''))}"></div>
       <div class="field full"><label>${bl('name')}</label><input type="text" id="m_name" dir="ltr" value="${esc(hasAr(m.name) ? '' : (m.name || ''))}"></div>
       <div class="field"><label>${bl('qid')}</label><input type="text" id="m_qid" dir="ltr" inputmode="numeric" maxlength="11" value="${esc(m.qid || '')}" placeholder="289XXXXXXXX"></div>
       <div class="field"><label>${bl('code')}</label><input type="text" id="m_code" value="${esc(m.code || '')}" placeholder="${id === 'new' ? 'auto' : ''}"></div>
       <div class="field"><label>${bl('phone')}</label><input type="tel" id="m_phone" dir="ltr" value="${esc(m.phone || '')}"></div>
-      <div class="field"><label>${bl('country')}</label><input type="text" id="m_country" list="dl_countries" value="${esc(m.country || 'Qatar')}"></div>
-      <div class="field"><label>${bl('place')}</label><input type="text" id="m_place" list="dl_places" value="${esc(m.place || '')}"></div>
+      <div class="field"><label>${bl('country')}</label><input type="text" id="m_country" list="dl_countries" value="${esc(showPlace(m.country || 'Qatar'))}"></div>
+      <div class="field"><label>${bl('place')}</label><input type="text" id="m_place" list="dl_places" value="${esc(showPlace(m.place || ''))}"></div>
       <div class="field"><label>${bl('email')}</label><input type="email" id="m_email" dir="ltr" value="${esc(m.email || '')}"></div>
-      <div class="field"><label>${bl('dob')}</label><input type="date" id="m_dob" value="${esc(m.dob || '')}"></div>
+      <div class="field"><label>${bl('dob')}</label><span class="datewrap" data-hint="${esc(t('pickDate'))}"><input type="date" id="m_dob" value="${esc(m.dob || '')}" required></span></div>
       <div class="field"><label>${bl('gender')}</label><select id="m_gender">${selectOpts(['male', 'female'], m.gender)}</select></div>
       <div class="field"><label>${bl('status')}</label><select id="m_status">${selectOpts(['active', 'inactive'], m.status || 'active')}</select></div>
       <div class="field"><label>${bl('joined')}</label><input type="date" id="m_joined" value="${esc(m.joined || today)}"></div>
@@ -4025,8 +4052,8 @@ function memberForm(id) {
       const rec = {
         id: m.id || uid(), name, nameAr,
         qid: $('#m_qid').value.replace(/\D/g, '').trim(),
-        country: $('#m_country').value.trim(),
-        place: $('#m_place').value.trim(),
+        country: unPlace($('#m_country').value.trim()),
+        place: unPlace($('#m_place').value.trim()),
         photo: (root && root._getPhoto) ? root._getPhoto() : (m.photo || ''),
         code: $('#m_code').value.trim() || m.code || nextMemberCode(),
         phone: $('#m_phone').value.trim(), email: $('#m_email').value.trim(),
@@ -4114,7 +4141,7 @@ function viewAdminSchedule() {
   return `
   <div class="grid stats" style="margin-bottom:16px">
     ${statCard(t('upcomingCount'), upcomingSessions().length, t('sessions'), 'calendar', 'b')}
-    ${statCard(t('rate'), att === null ? '—' : att + '%', S.sessions.length + ' ' + t('sessions'), 'check', 'g')}
+    ${statCard(t('rate'), att === null ? '—' : att + '%', attendanceCount(), 'check', 'g')}
     ${statCard(t('notMarked'), unmarked, t('pastSessions'), 'attendance', unmarked ? 'o' : 'b')}
   </div>
   <div class="toolbar">
@@ -4195,7 +4222,7 @@ function sessionForm(id, attendanceOnly) {
         <div class="field full"><label>${esc(t('selectProgram'))} *</label>
           <select id="a_prog">${S.programs.map(p => `<option value="${p.id}" ${pid === p.id ? 'selected' : ''}>${p.icon || ''} ${esc(pName(p))}</option>`).join('')}</select></div>
         <div class="field"><label>${esc(t('date'))} *</label><input type="date" id="a_date" value="${esc(s.date || todayISO())}"></div>
-        <div class="field"><label>${esc(t('venue'))}</label><input type="text" id="a_venue" value="${esc(s.venue || '')}" placeholder="${esc((progById(pid) || {}).venue || '')}"></div>
+        <div class="field"><label>${esc(t('venue'))}</label><input type="text" id="a_venue" value="${esc(vName(s.venue))}" placeholder="${esc(vName((progById(pid) || {}).venue))}"></div>
         <div class="field"><label>${esc(t('startTime'))}</label><input type="time" id="a_from" value="${esc(s.from || '')}"></div>
         <div class="field"><label>${esc(t('endTime'))}</label><input type="time" id="a_to" value="${esc(s.to || '')}"></div>
         <div class="field full"><label>${esc(t('notes'))}</label><input type="text" id="a_note" value="${esc(s.note || '')}"></div>
@@ -4229,7 +4256,7 @@ function sessionForm(id, attendanceOnly) {
       $('#clearAll', root).addEventListener('click', () => { Object.keys(draft).forEach(k => delete draft[k]); refresh(); });
       $('#a_prog', root).addEventListener('change', e => {
         pid = e.target.value;
-        $('#a_venue', root).placeholder = (progById(pid) || {}).venue || '';
+        $('#a_venue', root).placeholder = vName((progById(pid) || {}).venue);
         refresh();
       });
     },
@@ -4241,7 +4268,7 @@ function sessionForm(id, attendanceOnly) {
       const rec = {
         id: s.id || uid(), programId: $('#a_prog').value, date,
         from: $('#a_from').value, to: $('#a_to').value,
-        venue: $('#a_venue').value.trim(), note: $('#a_note').value.trim(), records
+        venue: unVenue($('#a_venue').value.trim()), note: $('#a_note').value.trim(), records
       };
       const i = S.sessions.findIndex(x => x.id === rec.id);
       if (i >= 0) S.sessions[i] = rec; else S.sessions.push(rec);
@@ -4509,6 +4536,8 @@ Object.assign(PLACE_AR, {
   'Al Kheesa': 'الخيسة', 'Rawdat Al Hamama': 'روضة الحمامة', 'Leabaib': 'لعبيب', 'Al Ebb': 'العب', 'Jeryan Jenaihat': 'جريان جنيحات', 'Al Sakhama': 'السخامة',
   'Al Wakrah': 'الوكرة', 'Al Rayyan': 'الريان', 'Al Shamal': 'الشمال', 'Al Shahaniya': 'الشحانية', 'Dukhan': 'دخان', 'Mesaieed': 'مسيعيد' });
 const showPlace = v => isAr() ? arPlace(v) : String(v || '');
+const unPlace = v => Object.keys(PLACE_AR).find(k => PLACE_AR[k] === v) || v;
+const unVenue = v => Object.keys(VENUE_AR).find(k => VENUE_AR[k] === v) || v;
 function arProgram(c) {
   const names = String(c.category || '').split(', ').map(n => {
     if (n === 'Club Membership') return 'عضوية النادي';
@@ -4787,14 +4816,14 @@ function showMemberCard(m, regFallback) {
         <div style="padding:16px 18px">
           <div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between">
             <div style="min-width:0;flex:1">
-              <div style="font-size:11px;color:var(--text-3);font-weight:700;text-transform:uppercase">${bl('fullName')}</div>
+              <div style="font-size:11px;color:var(--text-3);font-weight:700;text-transform:uppercase">${esc(t('fullName'))}</div>
               <div dir="auto" style="font-size:18px;font-weight:800;line-height:1.25;margin-top:2px">${esc(cardNames(cData).main)}</div>
               ${cardNames(cData).ar && cardNames(cData).en ? `<div style="font-size:14px;color:var(--blue);font-weight:650;margin-top:2px">${esc(cardNames(cData).en)}</div>` : ''}
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex:0 0 auto">
               ${cData.photo
-                ? `<img src="${esc(cData.photo)}" alt="Photo" style="width:66px;height:86px;object-fit:cover;border-radius:10px;border:1.5px solid var(--blue)">`
-                : `<div style="width:66px;height:86px;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface-2);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--text-3)">PHOTO</div>`}
+                ? `<img src="${esc(cData.photo)}" alt="${ph('Photo', 'صورة')}" style="width:66px;height:86px;object-fit:cover;border-radius:10px;border:1.5px solid var(--blue)">`
+                : `<div style="width:66px;height:86px;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface-2);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--text-3)">${ph('PHOTO', 'صورة')}</div>`}
               <div id="cardQrPreview" style="padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px"></div>
             </div>
           </div>
@@ -5459,7 +5488,7 @@ function viewReports() {
 
   ${!d.sessions && !d.newMembers.length && !d.reqs.length
     ? `<div class="card">${emptyState(t('noDataRange'), '')}</div>` : `
-  <div class="grid" style="grid-template-columns:1.25fr 1fr;align-items:start">
+  <div class="grid rep-grid" style="grid-template-columns:1.25fr 1fr;align-items:start">
     <div class="card">
       <div class="card-h"><h3>${esc(t('byProgram'))}</h3></div>
       <div class="tw">${d.programs.length ? `<table><thead><tr>
@@ -5510,7 +5539,7 @@ function viewReports() {
   ${d.newMembers.length ? `<div class="card" style="margin-top:16px">
     <div class="card-h"><h3>${esc(t('newMembers'))}</h3><span class="chip b">${d.newMembers.length}</span></div>
     <div class="tw"><table><thead><tr><th>${esc(t('fullName'))}</th><th>${esc(t('code'))}</th>
-      <th>${esc(t('age'))}</th><th>${esc(t('memberPrograms'))}</th><th>${esc(t('joined'))}</th></tr></thead>
+      <th>${esc(t('age'))}</th><th>${esc(t('memberPrograms'))}</th><th>${esc(t('joinDate'))}</th></tr></thead>
       <tbody>${d.newMembers.map(m => `<tr>
         <td><b>${esc(mName(m))}</b></td><td style="color:var(--text-2)">${esc(m.code || '')}</td>
         <td class="num">${age(m.dob) ?? '—'}</td>
@@ -5526,7 +5555,7 @@ function announcementForm(id) {
   openModal({
     title: id === 'new' ? t('addAnnouncement') : t('edit'),
     body: `<div class="fgrid">
-      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${bl('nameEither')}</div>
+      <div class="field full" style="font-size:12.5px;color:var(--text-2)">${esc(t('titleEither'))}</div>
       <div class="field full"><label><bdi>عنوان الإعلان (بالعربية)</bdi> · <bdi>Title (Arabic)</bdi></label><input type="text" id="an_titleAr" dir="rtl" value="${esc(a.titleAr || '')}"></div>
       <div class="field full"><label><bdi>عنوان الإعلان (بالإنجليزية)</bdi> · <bdi>Title (English)</bdi></label><input type="text" id="an_title" dir="ltr" value="${esc(a.title || '')}"></div>
       <div class="field full"><label><bdi>نص الإعلان (بالعربية)</bdi> · <bdi>Text (Arabic)</bdi></label><textarea id="an_bodyAr" dir="rtl">${esc(a.bodyAr || '')}</textarea></div>
@@ -5616,7 +5645,7 @@ function viewSettings() {
           <select id="s_theme"><option value="light" ${s.theme === 'light' ? 'selected' : ''}>${esc(t('light'))}</option>
           <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>${esc(t('dark'))}</option></select></div>
         <div class="field"><label>${bl('websiteUrl')}</label>
-          <input type="text" id="s_publicUrl" dir="ltr" value="${esc(s.publicUrl || '')}" placeholder="https://sayc-center.vercel.app">
+          <input type="text" id="s_publicUrl" dir="ltr" value="${esc(s.publicUrl || '')}" placeholder="https://sayc786-bit.github.io/sayc-app">
           <div style="font-size:12px;color:var(--text-3)">${esc(t('websiteUrlHint'))}</div></div>
         ${adminUser ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--green-bg);color:var(--green);border-radius:11px;font-size:13px">
           <span>🔒 ${esc(t('signedInAs'))}: <b>${esc(adminUser.email || '')}</b></span></div>` : ''}
@@ -5808,7 +5837,7 @@ function getBasePublicUrl() {
   if (location.protocol.startsWith('http')) {
     return location.origin + location.pathname;
   }
-  return 'https://sayc-center.vercel.app';
+  return 'https://sayc786-bit.github.io/sayc-app';
 }
 function buildJoinUrl(target, baseOverride) {
   const base = (baseOverride !== undefined ? baseOverride : getBasePublicUrl()).trim().replace(/\/$/, '');
@@ -5849,7 +5878,7 @@ function showQrModal(target) {
       <div style="font-size:12.5px;color:var(--text-2);margin-bottom:12px"><span dir="rtl">${esc(t('scanToRegisterAr'))}</span><br>${esc(t('scanToRegister'))}</div>
       ${isLocal ? `<div class="field" style="text-align:start;margin-bottom:12px;background:var(--amber-bg);padding:10px 12px;border-radius:11px">
         <label style="color:var(--amber)">${esc(t('websiteUrl'))}</label>
-        <input type="text" id="qr_base_input" dir="ltr" value="${esc(getBasePublicUrl())}" placeholder="https://sayc-center.vercel.app">
+        <input type="text" id="qr_base_input" dir="ltr" value="${esc(getBasePublicUrl())}" placeholder="https://sayc786-bit.github.io/sayc-app">
         <div style="font-size:11.5px;color:var(--text-2)">${esc(t('websiteUrlHint'))}</div>
       </div>` : ''}
       <input type="text" id="qr_full_url" readonly dir="ltr" value="${esc(buildJoinUrl(target))}" style="font-size:12px;text-align:center;color:var(--text-2);background:var(--surface-2);margin-bottom:14px">
@@ -6009,7 +6038,7 @@ function downloadFullAnnualExcel() {
   const yr = new Date().getFullYear();
   const rows = [
     [S.settings.centerName + ' — ANNUAL DOCUMENTATION ARCHIVE (' + yr + ')'],
-    ['Generated On', todayISO(), 'Total Members', S.members.length, 'Total Rentals', (S.bookings || []).length, 'Total Programs', S.programs.length],
+    ['Generated On', todayISO(), 'Total Members', S.members.length, ...((S.bookings || []).length ? ['Total Rentals', S.bookings.length] : []), 'Total Programs', S.programs.length],
     [],
     ['=== SECTION 1: REGISTERED MEMBERS & 1-YEAR CARDS ==='],
     ['Registration No.', 'Full Name', 'Arabic Name', 'Qatar ID (QID)', 'Country', 'Place', 'Mobile', 'Guardian', 'Guardian Mobile', 'Programs', 'Issue Date', 'Valid Until (1 Year)', 'Card Status'],
@@ -6023,21 +6052,23 @@ function downloadFullAnnualExcel() {
       ];
     }),
     [],
-    ['=== SECTION 2: COURT & FACILITY RENTALS ==='],
-    ['Booking Ref', 'Facility', 'Date', 'Start Time', 'End Time', 'Hours', 'Rate (QAR)', 'Total (QAR)', 'Client Name', 'Qatar ID (QID)', 'Country', 'Mobile', 'Team', 'Status'],
-    ...(S.bookings || []).map(b => [
-      b.ref || '', b.facilityName || '', b.date || '', b.startTime || '', b.endTime || '',
-      b.hours || 1, b.rate || 0, b.totalQar || 0, b.name || '', b.qid || '', b.country || '', b.phone || '', b.team || '', t(b.status || 'pending')
-    ]),
-    [],
-    ['=== SECTION 3: PROGRAMS & ACTIVITIES ==='],
+    ...((S.bookings || []).length ? [
+      ['=== SECTION 2: COURT & FACILITY RENTALS ==='],
+      ['Booking Ref', 'Facility', 'Date', 'Start Time', 'End Time', 'Hours', 'Rate (QAR)', 'Total (QAR)', 'Client Name', 'Qatar ID (QID)', 'Country', 'Mobile', 'Team', 'Status'],
+      ...(S.bookings || []).map(b => [
+        b.ref || '', b.facilityName || '', b.date || '', b.startTime || '', b.endTime || '',
+        b.hours || 1, b.rate || 0, b.totalQar || 0, b.name || '', b.qid || '', b.country || '', b.phone || '', b.team || '', t(b.status || 'pending')
+      ]),
+      [],
+    ] : []),
+    ['=== SECTION ' + ((S.bookings || []).length ? 3 : 2) + ': PROGRAMS & ACTIVITIES ==='],
     ['Program Name', 'Arabic Name', 'Category', 'Venue', 'Age Group', 'Coach', 'Capacity', 'Enrolled Count', 'Scheduled Sessions', 'Status'],
     ...S.programs.map(p => [
       p.name || '', p.nameAr || '', catName(p.cat), p.venue || '', ageRange(),
       p.coach || '', p.capacity || '', enrolledIn(p.id).length, upcomingSessions(p.id).length, p.active === false ? 'Inactive' : 'Active'
     ]),
     [],
-    ['=== SECTION 4: REGISTRATION REQUESTS LOG ==='],
+    ['=== SECTION ' + ((S.bookings || []).length ? 4 : 3) + ': REGISTRATION REQUESTS LOG ==='],
     ['Submitted Date', 'Type', 'Program', 'Name', 'Qatar ID (QID)', 'Country', 'Place', 'Mobile', 'Status'],
     ...S.registrations.map(r => [
       r.created || '', r.type || 'membership', r.programName || 'Club Membership', r.name || '',
@@ -6108,15 +6139,15 @@ function downloadFullDocumentationPackage() {
   </div>
   <div class="kpis">
     <div class="kpi"><span>${L('الأعضاء المسجلون', 'Registered Members')}</span><b>${S.members.length}</b></div>
-    <div class="kpi"><span>${L('حجوزات المرافق', 'Facility Bookings')}</span><b>${(S.bookings || []).length}</b></div>
-    <div class="kpi"><span>${L('الإيرادات المؤكدة', 'Confirmed Revenue')}</span><b>${confRevenue} QAR</b></div>
+    ${(S.bookings || []).length ? `<div class="kpi"><span>${L('حجوزات المرافق', 'Facility Bookings')}</span><b>${(S.bookings || []).length}</b></div>
+    <div class="kpi"><span>${L('الإيرادات المؤكدة', 'Confirmed Revenue')}</span><b>${confRevenue} QAR</b></div>` : ''}
     <div class="kpi"><span>${L('البرامج النشطة', 'Active Programs')}</span><b>${activePrograms().length}</b></div>
   </div>
   <h2>1. ${L('الأعضاء المسجلون وصلاحية العضوية لسنة', 'Registered Members &amp; 1-Year Validity Roster')} (${S.members.length})</h2>
   <table><thead><tr><th>#</th><th>${L('رقم التسجيل', 'Reg. ID')}</th><th>${L('الاسم الكامل', 'Full Name')}</th><th>${L('الرقم الشخصي', 'Qatar ID')}</th><th>${L('الدولة / المنطقة', 'Country / Place')}</th><th>${L('الجوال', 'Mobile')}</th><th>${L('ولي الأمر', 'Guardian')}</th><th>${L('البرامج', 'Programs')}</th><th>${L('تاريخ الإصدار', 'Issued')}</th><th>${L('صالحة لغاية', 'Valid Until')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${memberRows}</tbody></table>
-  <h2>2. ${L('حجوزات الملاعب والمرافق', 'Court &amp; Facility Rental Bookings')} (${(S.bookings || []).length})</h2>
-  <table><thead><tr><th>#</th><th>${L('المرجع', 'Ref')}</th><th>${L('المرفق', 'Facility')}</th><th>${L('التاريخ', 'Date')}</th><th>${L('الوقت', 'Slot')}</th><th>${L('الرسوم', 'Fee')}</th><th>${L('اسم العميل', 'Client Name')}</th><th>${L('الرقم الشخصي', 'Qatar ID')}</th><th>${L('الجوال', 'Mobile')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${rentalRows}</tbody></table>
-  <h2>3. ${L('برامج المركز', 'Youth Center Programs')} (${S.programs.length})</h2>
+  ${(S.bookings || []).length ? `<h2>2. ${L('حجوزات الملاعب والمرافق', 'Court &amp; Facility Rental Bookings')} (${(S.bookings || []).length})</h2>
+  <table><thead><tr><th>#</th><th>${L('المرجع', 'Ref')}</th><th>${L('المرفق', 'Facility')}</th><th>${L('التاريخ', 'Date')}</th><th>${L('الوقت', 'Slot')}</th><th>${L('الرسوم', 'Fee')}</th><th>${L('اسم العميل', 'Client Name')}</th><th>${L('الرقم الشخصي', 'Qatar ID')}</th><th>${L('الجوال', 'Mobile')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${rentalRows}</tbody></table>` : ''}
+  <h2>${(S.bookings || []).length ? 3 : 2}. ${L('برامج المركز', 'Youth Center Programs')} (${S.programs.length})</h2>
   <table><thead><tr><th>#</th><th>${L('البرنامج', 'Program')}</th><th>${L('المجال', 'Field')}</th><th>${L('المكان', 'Venue')}</th><th>${L('الأعمار', 'Ages')}</th><th>${L('المسجلون', 'Enrolled')}</th><th>${L('الحالة', 'Status')}</th></tr></thead><tbody>${progRows}</tbody></table>
   <div style="margin-top:28px;font-size:12px;color:#5A6B7A;display:flex;justify-content:space-between">
     <span>${L('توقيع مشرف الأنشطة / مسؤول تقنية المعلومات', 'Activities Supervisor / IT Admin Signature')}: ________________________</span>
@@ -6198,7 +6229,7 @@ function exportCurrentCsv() {
       [], [t('members')], [t('fullName'), t('code'), t('attendanceMarks'), t('present'), t('rate')],
       ...d.top.concat(d.low).map(x => [mName(x.m), x.m.code || '', x.marks, x.present,
         (x.marks ? Math.round(x.present / x.marks * 100) + '%' : '')]),
-      [], [t('newMembers')], [t('fullName'), t('code'), t('age'), t('joined'), t('memberPrograms')],
+      [], [t('newMembers')], [t('fullName'), t('code'), t('age'), t('joinDate'), t('memberPrograms')],
       ...d.newMembers.map(m => [mName(m), m.code || '', age(m.dob) ?? '', m.joined,
         (m.programs || []).map(id => (progById(id) || {}).name).filter(Boolean).join(' | ')])
     ];
@@ -6325,7 +6356,7 @@ function adminTitle() {
 }
 function adminSub() {
   switch (page) {
-    case 'dash': return new Date().toLocaleDateString(S.settings.lang === 'ar' ? 'ar-QA' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    case 'dash': return new Date().toLocaleDateString(S.settings.lang === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     case 'aprograms': return S.programs.length + ' ' + t('records');
     case 'members': return S.members.length + ' ' + t('records');
     case 'schedule': return upcomingSessions().length + ' ' + t('upcomingCount');
