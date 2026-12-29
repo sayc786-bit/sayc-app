@@ -376,6 +376,21 @@ html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="time"]{direction
 .datewrap{position:relative;display:block}
 .datewrap input:invalid:not(:focus)::-webkit-datetime-edit{opacity:0}
 .datewrap:has(input:invalid:not(:focus))::after{content:attr(data-hint);position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.card-actions .btn{justify-content:center;white-space:normal;text-align:center;min-height:44px}
+.card-actions .choices{grid-column:1/-1;display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.card-actions .choices[hidden]{display:none}
+.card-actions [aria-expanded="true"]{outline:2px solid var(--blue);outline-offset:1px}
+#printView{position:fixed;inset:0;z-index:200;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+.pv-bar .btn{min-height:44px}
+@media print{
+  body.printing-view > *:not(#printView){display:none !important}
+  html,body.printing-view{height:auto !important;min-height:0 !important;overflow:visible !important;background:#fff !important}
+  body.printing-view #printView{position:static;overflow:visible;inset:auto}
+  .pv-page .pv-doc{zoom:1 !important}
+  .pv-bar{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -1002,7 +1017,7 @@ const I18N = {
   }
 };
 Object.assign(I18N.en, {
-  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', upcomingChip: 'Upcoming', addToMembers: 'Add to members', notOnline: 'Online data is not loaded yet. Check the internet and try again.', delReqAndMember: 'Delete this request AND the member:', autoSaved: 'Changes are saved automatically', savedHereOnly: 'Saved on this device only. It could not be sent online.', loading: 'Loading…', noPendingSub: 'New requests from members will appear here.', titleEither: 'Enter the title in English or Arabic (at least one) *', joinDate: 'Join date', pickDate: 'Choose a date', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
+  bookingClosed: 'Facility booking is not available at the moment.', notUploaded: 'Saved on this device, but not uploaded yet. It will be sent when you are online.', onlineWarn: 'This also changes the data online, for every device. Continue?', printId: 'Print ID card', printIdPrinter: 'ID card (card printer)', saveIdImage: 'Save ID as image', fullName: 'Full Name', alreadyRequested: 'A request with this Qatar ID was already sent for this program. It cannot be sent again.', demoRemove: 'Remove demo data', demoAddAsk: 'Add demo members, sessions and one announcement? Your data is not changed. They appear online until you remove them.', demoRemoveAsk: 'Remove only the demo data?', demoRemoved: 'Demo data removed', demoNone: 'There is no demo data', demoAlready: 'Demo data is already added', upcomingChip: 'Upcoming', addToMembers: 'Add to members', notOnline: 'Online data is not loaded yet. Check the internet and try again.', delReqAndMember: 'Delete this request AND the member:', autoSaved: 'Changes are saved automatically', savedHereOnly: 'Saved on this device only. It could not be sent online.', loading: 'Loading…', noPendingSub: 'New requests from members will appear here.', titleEither: 'Enter the title in English or Arabic (at least one) *', joinDate: 'Join date', pickDate: 'Choose a date', printBtn: 'Print', saveImageBtn: 'Save as image', choiceFull: 'Full registration card (A4)', choiceIdA4: 'ID card on A4 paper', choiceIdPrinter: 'ID card on a card printer', choiceSaveFull: 'Full registration card', choiceSaveId: 'ID card', notAdmin: 'This account is not an admin of the center.', nextSession: 'Next session', comingSoon: 'Coming soon', nameEither: 'Enter the name in English or Arabic (at least one) *',
   chooseGender: 'Choose…', genderRequired: 'Please choose the gender',
   guardianRule: 'Required under 18', guardianRequired: 'Under 18: guardian name and phone are required',
   consent: 'I agree that the center may store these details, including my Qatar ID, for registration and activities. For applicants under 18, the guardian agrees.',
@@ -1011,7 +1026,7 @@ Object.assign(I18N.en, {
   offlineSubmit: 'Cannot send now. Please check your internet and try again.'
 });
 Object.assign(I18N.ar, {
-  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', upcomingChip: 'قادمة', addToMembers: 'إضافة إلى الأعضاء', notOnline: 'لم يتم تحميل البيانات من الإنترنت بعد. تحقق من الاتصال وحاول مرة أخرى.', delReqAndMember: 'حذف هذا الطلب وحذف العضو أيضاً:', autoSaved: 'تُحفظ التغييرات تلقائياً', savedHereOnly: 'تم الحفظ على هذا الجهاز فقط، ولم يُرسل إلى الإنترنت.', loading: 'جارٍ التحميل…', noPendingSub: 'تظهر هنا الطلبات الجديدة عند إرسالها.', titleEither: 'أدخل العنوان بالعربية أو بالإنجليزية (أحدهما على الأقل) *', joinDate: 'تاريخ الانضمام', pickDate: 'اختر التاريخ', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
+  bookingClosed: 'حجز المرافق غير متاح حالياً.', notUploaded: 'تم الحفظ في هذا الجهاز ولم يُرفع بعد. سيُرسل عند توفر الاتصال.', onlineWarn: 'سيؤدي هذا إلى تغيير البيانات على الإنترنت في جميع الأجهزة. هل تريد المتابعة؟', printId: 'طباعة بطاقة الهوية', printIdPrinter: 'البطاقة (طابعة البطاقات)', saveIdImage: 'حفظ البطاقة كصورة', fullName: 'الاسم الكامل', alreadyRequested: 'تم إرسال طلب بهذا الرقم الشخصي لهذا البرنامج من قبل، ولا يمكن إرساله مرة أخرى.', demoRemove: 'إزالة البيانات التجريبية', demoAddAsk: 'إضافة أعضاء وحصص وإعلان تجريبي؟ لن تتغير بياناتك، وتظهر على الإنترنت حتى تزيلها.', demoRemoveAsk: 'إزالة البيانات التجريبية فقط؟', demoRemoved: 'تمت إزالة البيانات التجريبية', demoNone: 'لا توجد بيانات تجريبية', demoAlready: 'البيانات التجريبية مضافة من قبل', upcomingChip: 'قادمة', addToMembers: 'إضافة إلى الأعضاء', notOnline: 'لم يتم تحميل البيانات من الإنترنت بعد. تحقق من الاتصال وحاول مرة أخرى.', delReqAndMember: 'حذف هذا الطلب وحذف العضو أيضاً:', autoSaved: 'تُحفظ التغييرات تلقائياً', savedHereOnly: 'تم الحفظ على هذا الجهاز فقط، ولم يُرسل إلى الإنترنت.', loading: 'جارٍ التحميل…', noPendingSub: 'تظهر هنا الطلبات الجديدة عند إرسالها.', titleEither: 'أدخل العنوان بالعربية أو بالإنجليزية (أحدهما على الأقل) *', joinDate: 'تاريخ الانضمام', pickDate: 'اختر التاريخ', printBtn: 'طباعة', saveImageBtn: 'حفظ كصورة', choiceFull: 'بطاقة التسجيل كاملة (A4)', choiceIdA4: 'بطاقة الهوية على ورق A4', choiceIdPrinter: 'بطاقة الهوية على طابعة البطاقات', choiceSaveFull: 'بطاقة التسجيل كاملة', choiceSaveId: 'بطاقة الهوية', notAdmin: 'هذا الحساب ليس حساب إدارة للمركز.', nextSession: 'الحصة القادمة', comingSoon: 'قريباً', nameEither: 'أدخل الاسم بالعربية أو بالإنجليزية (أحدهما على الأقل) *',
   chooseGender: 'اختر…', genderRequired: 'يرجى اختيار الجنس',
   guardianRule: 'مطلوب لمن هم دون 18', guardianRequired: 'دون 18 سنة: اسم ولي الأمر ورقم هاتفه مطلوبان',
   consent: 'أوافق على أن يحتفظ المركز بهذه البيانات، بما فيها الرقم الشخصي، لأغراض التسجيل والأنشطة. ولمن هم دون 18 سنة يوافق ولي الأمر.',
@@ -3827,36 +3842,16 @@ function printSelectedMembers() {
       </div>
     </div>`;
 
-  const w = window.open('', '_blank', 'width=1024,height=780');
-  if (w) {
-    w.document.write(`<!DOCTYPE html><html lang="${S.settings.lang}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>SAYC — ${esc(t('memberRosterTitle'))}</title>
-      <style>
-        body{margin:20px;background:#fff;color:#16232E}
-        td,th{border:1px solid #D6E2EC;padding:7px 8px;vertical-align:top}
-        tbody tr:nth-child(even){background:#FAFBFC}
-        @page{size:A4 landscape;margin:12mm}
-      </style></head>
-      <body>${sheetMarkup}<script>window.onload=function(){window.print();}<\/script></body></html>`);
-    w.document.close();
-    return;
-  }
-
-  // Fallback for mobile Safari / popup blockers
-  const sheet = $('#printSheet');
-  if (sheet) {
-    sheet.innerHTML = `<style>
-      #printSheet td, #printSheet th{border:1px solid #D6E2EC;padding:6px 7px;vertical-align:top}
-      @page{size:A4 landscape;margin:10mm}
-    </style>` + sheetMarkup;
-    document.body.classList.add('printing-sheet');
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove('printing-sheet');
-        sheet.innerHTML = '';
-      }, 500);
-    }, 80);
-  }
+  const w = printWindow();
+  w.document.write(`<!DOCTYPE html><html lang="${S.settings.lang}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>SAYC — ${esc(t('memberRosterTitle'))}</title>
+    <style>
+      body{margin:20px;background:#fff;color:#16232E}
+      td,th{border:1px solid #D6E2EC;padding:7px 8px;vertical-align:top}
+      tbody tr:nth-child(even){background:#FAFBFC}
+      @page{size:A4 landscape;margin:12mm}
+    </style></head>
+    <body>${sheetMarkup}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
 }
 
 async function renewMemberRecord(mid) {
@@ -4753,10 +4748,71 @@ function idPrintHtml(c, front, back, mode) {
     <style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head>
     <body>${imgs}<script>window.onload=function(){window.print();}<\/script></body></html>`;
 }
+const isHomeScreenIOS = () => navigator.standalone === true ||
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) && window.matchMedia('(display-mode: standalone)').matches);
+
+function closePrintView() {
+  document.getElementById('printView')?.remove();
+  document.getElementById('pvPage')?.remove();
+  document.body.classList.remove('printing-view');
+}
+/* shows a complete HTML document over the app, with Back and Print buttons that are not printed */
+function openPrintView(html, opts) {
+  const o = opts || {};
+  closePrintView();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script').forEach(x => x.remove());
+  let css = Array.from(doc.querySelectorAll('style')).map(x => { const c = x.textContent; x.remove(); return c; }).join('\n');
+  const pageRules = css.match(/@page\s*\{[^}]*\}/g) || [];
+  css = css.replace(/@page\s*\{[^}]*\}/g, '').replace(/(^|[{}\s])(?:html\s*,\s*body|body)(?=\s*\{)/g, '$1.pv-doc');
+  const view = document.createElement('div');
+  view.id = 'printView';
+  view.innerHTML = `<div class="pv-bar">
+      <button type="button" class="btn primary" data-pv="close">✕ رجوع · Back</button>
+      <button type="button" class="btn" data-pv="print">${svg('print')}طباعة · Print</button>
+      ${o.save ? `<button type="button" class="btn" data-pv="save">${svg('download')}حفظ الملف · Save file</button>` : ''}
+      ${o.excel ? `<button type="button" class="btn" data-pv="excel">${svg('download')}Excel</button>` : ''}
+    </div><div class="pv-page"></div>`;
+  const root = view.querySelector('.pv-page');
+  root.innerHTML = `<div class="pv-doc" lang="${esc(doc.documentElement.lang || '')}" dir="${esc(doc.documentElement.dir || 'ltr')}">${doc.body.innerHTML}</div>`;
+  const rules = document.createElement('style');
+  rules.id = 'pvPage';
+  // the page's own styles are nested under .pv-page so they cannot touch the app
+  rules.textContent = pageRules.join('\n') + `\n.pv-page{.pv-doc{display:block;color:#16232E;font-family:"Segoe UI",Tahoma,sans-serif;text-align:start}
+    ${css}
+    @media screen{.pv-doc{zoom:var(--pv-zoom,1)} .sheet{flex-wrap:wrap}}}`;
+  document.head.appendChild(rules);
+  document.body.appendChild(view);
+  document.body.classList.add('printing-view');
+  const page = root.querySelector('.pv-doc');
+  // shrink wide pages to the screen width; printing keeps the real size
+  const fit = () => {
+    page.style.setProperty('--pv-zoom', 1);
+    let zoom = 1;
+    for (let i = 0; i < 3 && view.scrollWidth > view.clientWidth; i++) {
+      zoom *= view.clientWidth / view.scrollWidth;
+      page.style.setProperty('--pv-zoom', zoom);
+    }
+  };
+  view.addEventListener('click', e => {
+    const b = e.target.closest('[data-pv]'); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.pv === 'close') closePrintView();
+    else if (b.dataset.pv === 'print') window.print();
+    else if (b.dataset.pv === 'excel') o.excel();
+    else if (o.save) o.save();
+  });
+  const images = Array.from(root.querySelectorAll('img'));
+  Promise.all(images.map(img => img.complete ? null : new Promise(done => { img.onload = img.onerror = done; }))).then(() => {
+    fit();
+    if (o.autoPrint !== false) setTimeout(() => { if (view.isConnected) window.print(); }, 250);
+  });
+}
+/* stands in for a new window: what is written to it appears in the print view */
+const printWindow = () => ({ document: { write: html => openPrintView(html), close() {} } });
+
 async function printIdCard(c, mode) {
-  // open the window first: browsers block it after an await
-  const w = window.open('', '_blank', 'width=900,height=700');
-  if (!w) return;
+  const w = printWindow();
   const front = await generateIdFront(c), back = generateIdBack(c);
   w.document.write(idPrintHtml(c, front.toDataURL('image/png'), back.toDataURL('image/png'), mode));
   w.document.close();
@@ -4849,14 +4905,20 @@ function showMemberCard(m, regFallback) {
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button type="button" class="btn ok" id="btnShareWa" style="flex:1;min-width:160px">${svg('whatsapp')}${esc(t('shareWhatsApp'))}</button>
-        <button type="button" class="btn primary" id="btnDlCard">${svg('download')}${esc(t('downloadCard'))}</button>
-        <button type="button" class="btn" id="btnPrintCard">${svg('print')}${esc(t('printCard'))}</button>
-        <button type="button" class="btn primary" id="btnPrintId">${svg('print')}${esc(t('printId'))}</button>
-        <button type="button" class="btn" id="btnPrintIdCard">${svg('card')}${esc(t('printIdPrinter'))}</button>
-        <button type="button" class="btn" id="btnSaveId">${svg('download')}${esc(t('saveIdImage'))}</button>
+      <div class="card-actions">
+        <button type="button" class="btn ok" id="btnShareWa">${svg('whatsapp')}${esc(t('shareWhatsApp'))}</button>
+        <button type="button" class="btn primary" data-choose="print" aria-expanded="false">${svg('print')}${esc(t('printBtn'))} ▾</button>
+        <button type="button" class="btn" data-choose="save" aria-expanded="false">${svg('download')}${esc(t('saveImageBtn'))} ▾</button>
         ${cData.memberId ? `<button type="button" class="btn accent" data-renew-mid="${esc(cData.memberId)}">${svg('refresh')}${esc(t('renewNow'))}</button>` : ''}
+        <div class="choices" data-choices="print" hidden>
+          <button type="button" class="btn" id="btnPrintCard">${svg('print')}${esc(t('choiceFull'))}</button>
+          <button type="button" class="btn" id="btnPrintId">${svg('card')}${esc(t('choiceIdA4'))}</button>
+          <button type="button" class="btn" id="btnPrintIdCard">${svg('card')}${esc(t('choiceIdPrinter'))}</button>
+        </div>
+        <div class="choices" data-choices="save" hidden>
+          <button type="button" class="btn" id="btnDlCard">${svg('download')}${esc(t('choiceSaveFull'))}</button>
+          <button type="button" class="btn" id="btnSaveId">${svg('download')}${esc(t('choiceSaveId'))}</button>
+        </div>
       </div>`,
     onMount(root) {
       const qrBox = $('#cardQrPreview', root);
@@ -4918,6 +4980,14 @@ function showMemberCard(m, regFallback) {
         window.open(waUrl, '_blank');
       });
 
+      // Print and Save open their choices under the buttons
+      root.querySelectorAll('[data-choose]').forEach(btn => btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        root.querySelectorAll('[data-choose]').forEach(b => b.setAttribute('aria-expanded', String(open && b === btn)));
+        root.querySelectorAll('[data-choices]').forEach(box => { box.hidden = !(open && box.dataset.choices === btn.dataset.choose); });
+        const box = root.querySelector('[data-choices="' + btn.dataset.choose + '"]');
+        if (open) box.scrollIntoView({ block: 'nearest' });
+      }));
       $('#btnPrintId', root).addEventListener('click', () => printIdCard(cData, 'a4'));
       $('#btnPrintIdCard', root).addEventListener('click', () => printIdCard(cData, 'card'));
       $('#btnSaveId', root).addEventListener('click', async () => {
@@ -4935,8 +5005,7 @@ function showMemberCard(m, regFallback) {
       $('#btnPrintCard', root).addEventListener('click', async () => {
         const cvs = await generateCardCanvas(cData);
         const dataUrl = cvs.toDataURL('image/png');
-        const w = window.open('', '_blank', 'width=720,height=960');
-        if (!w) return;
+        const w = printWindow();
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC Registration Card — ${esc(cData.code)}</title>
           <style>@page{margin:0}body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}
           img{max-width:520px;width:100%;height:auto;border-radius:18px}</style></head>
@@ -5387,8 +5456,7 @@ function showBookingPass(b) {
       $('#btnPrintBookingPass', root).addEventListener('click', async () => {
         const cvs = await generateBookingPassCanvas(b);
         const dataUrl = cvs.toDataURL('image/png');
-        const w = window.open('', '_blank', 'width=720,height=960');
-        if (!w) return;
+        const w = printWindow();
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC Booking Pass — ${esc(b.ref)}</title>
           <style>@page{margin:0}body{margin:0;padding:24px;display:flex;justify-content:center;background:#fff}img{max-width:520px;width:100%;height:auto;border-radius:18px}</style></head>
           <body><img src="${dataUrl}" alt="Booking Pass"><script>window.onload=function(){window.print();}<\/script></body></html>`);
@@ -5967,8 +6035,7 @@ function showQrModal(target) {
       $('#qrPrintBtn', root).addEventListener('click', () => {
         const srcCanvas = wrap.querySelector('canvas');
         const qrDataUrl = srcCanvas ? srcCanvas.toDataURL('image/png') : '';
-        const w = window.open('', '_blank', 'width=720,height=900');
-        if (!w) return;
+        const w = printWindow();
         w.document.write(`<!DOCTYPE html><html><head><title>SAYC QR Poster</title>
           <style>@page{margin:0}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;text-align:center;padding:48px 24px;color:#16232E}
           .box{max-width:520px;margin:0 auto;border:3px solid #1B7FB8;border-radius:28px;padding:40px 28px}
@@ -6158,8 +6225,17 @@ function downloadFullDocumentationPackage() {
 
   S.settings.lastBackupDate = td;
   save();
-  download(`SAYC-1Year-Documentation-Archive-${td}.html`, archiveHtml, 'text/html');
-  setTimeout(() => downloadFullAnnualExcel(), 350);
+  const archiveName = `SAYC-1Year-Documentation-Archive-${td}.html`;
+  if (isHomeScreenIOS()) {
+    openPrintView(archiveHtml, { autoPrint: false, excel: downloadFullAnnualExcel, save: async () => {
+      const file = new File([archiveHtml], archiveName, { type: 'text/html' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (_) {} }
+      else download(archiveName, archiveHtml, 'text/html');
+    } });
+  } else {
+    download(archiveName, archiveHtml, 'text/html');
+    setTimeout(() => downloadFullAnnualExcel(), 350);
+  }
   toast(t('saved'));
   if (page === 'settings') render();
 }
